@@ -18,7 +18,7 @@ func start_battle(char_stats: CharacterStats) -> void:
 	start_turn()
 	
 func start_turn() -> void:
-	character.block = 0
+	character.block = character.turn_guard
 	character.reset_mana()
 	if character.blood_ritual_loss_per_turn > 0:
 		character.health -= character.blood_ritual_loss_per_turn

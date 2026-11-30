@@ -11,6 +11,12 @@ extends Node2D
 @onready var player_handler: PlayerHandler = $PlayerHandler as PlayerHandler
 @onready var player: Player = $Player as Player
 @onready var enemy_handler: EnemyHandler = $EnemyHandler as EnemyHandler
+signal wave_won
+
+var endless_wave := 0
+var carried_health := -1
+var power_bonus := 0
+var guard_bonus := 0
 var battle_over_requested := false
 var battle_over_resolution_in_progress := false
 
@@ -19,6 +25,11 @@ func _ready() -> void:
 	_shuffle_enemy_types()
 
 	var new_stats: CharacterStats = char_stats.create_instance()
+	if endless_wave > 0:
+		new_stats.attack_bonus = power_bonus
+		new_stats.turn_guard = guard_bonus
+		if carried_health >= 0:
+			new_stats.health = carried_health
 	battle_ui.char_stats = new_stats
 	player.stats = new_stats
 	
@@ -49,6 +60,9 @@ func _shuffle_enemy_types() -> void:
 		var enemy := child as Enemy
 		if enemy:
 			enemy.stats = shuffled_stats[enemy_index]
+			if endless_wave > 1:
+				enemy.stats.max_health += 3 * (endless_wave - 1)
+				enemy.stats.health = enemy.stats.max_health
 			enemy_index += 1
 
 func start_battle(stats: CharacterStats) -> void:
@@ -93,6 +107,9 @@ func _check_battle_result() -> void:
 		Events.battle_over_screen_requested.emit("OBLITERATED", BattleOverPanel.Type.OBLITERATED)
 	elif not player_alive:
 		Events.battle_over_screen_requested.emit("Dang.", BattleOverPanel.Type.LOSE)
+	elif not enemies_alive and endless_wave > 0:
+		battle_over_requested = true
+		wave_won.emit()
 	elif not enemies_alive:
 		Events.battle_over_screen_requested.emit("Gottem! :D", BattleOverPanel.Type.WIN)
 

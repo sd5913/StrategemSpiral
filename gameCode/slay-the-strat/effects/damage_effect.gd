@@ -14,6 +14,6 @@ func execute(targets: Array[Node]) -> void:
 				if not players.is_empty():
 					var player := players[0] as Player
 					if player and is_instance_valid(player):
-						dealt_amount *= player.stats.damage_multiplier
+						dealt_amount = (dealt_amount + player.stats.attack_bonus) * player.stats.damage_multiplier
 			target.take_damage(dealt_amount)
 			SfxPlayer.play(sound)
