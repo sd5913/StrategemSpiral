@@ -1,0 +1,148 @@
+[gd_scene load_steps=27 format=3]
+
+[ext_resource type="Script" uid="uid://dido2sq7gkeo7" path="res://scenes/battle/battle.gd" id="1_kd6yx"]
+[ext_resource type="PackedScene" uid="uid://crub4iq8afdsu" path="res://scenes/enemy/enemy.tscn" id="2_oiw7q"]
+[ext_resource type="Script" uid="uid://dj82qex2x2hxw" path="res://scenes/ui/hand.gd" id="2_xd4uy"]
+[ext_resource type="PackedScene" uid="uid://c7a2hi7jsnfrw" path="res://scenes/player/player.tscn" id="3_agsc7"]
+[ext_resource type="Texture2D" uid="uid://xpldripx287v" path="res://art/S2.png" id="3_kd6yx"]
+[ext_resource type="AudioStream" uid="uid://h86cb5y3cfj0" path="res://art/game_music_version1.ogg" id="3_n6gaa"]
+[ext_resource type="Texture2D" path="res://art/demon_king_arena.png" id="19_arena"]
+[ext_resource type="Resource" path="res://enemies/demon_king/demon_king.tres" id="20_boss"]
+[ext_resource type="PackedScene" uid="uid://r0w4pngman8f" path="res://scenes/card_target_selector/card_target_selector.tscn" id="3_pll4o"]
+[ext_resource type="Script" uid="uid://d0xjbr3telci7" path="res://scenes/enemy/enemy_handler.gd" id="4_kd6yx"]
+[ext_resource type="Resource" uid="uid://ctu08a861qfyk" path="res://characters/warrior/warrior.tres" id="4_oiw7q"]
+[ext_resource type="Resource" uid="uid://dux1gfivfnseo" path="res://enemies/ghost/ghost_enemy.tres" id="5_icoan"]
+[ext_resource type="Script" uid="uid://cqmepn5qithnc" path="res://scenes/ui/battle_ui.gd" id="7_icoan"]
+[ext_resource type="Resource" uid="uid://c3bvtohawgit3" path="res://enemies/gob/gob_enemy.tres" id="8_mvulk"]
+[ext_resource type="Script" uid="uid://d3plsvl8k8i2i" path="res://scenes/player/player_handler.gd" id="8_mxe8n"]
+[ext_resource type="Resource" uid="uid://b36nwrw363ix2" path="res://enemies/golem/golem_enemy.tres" id="9_w40i5"]
+[ext_resource type="Resource" path="res://enemies/wolf/wolf_enemy.tres" id="10_wolf"]
+[ext_resource type="PackedScene" uid="uid://b8jddn86dqd4h" path="res://scenes/ui/mana_ui.tscn" id="11_fisqk"]
+[ext_resource type="PackedScene" uid="uid://5ly43afer2n3" path="res://scenes/ui/tooltip.tscn" id="12_mxe8n"]
+[ext_resource type="Theme" uid="uid://bp6mbsxro77ws" path="res://main_theme.tres" id="13_icoan"]
+[ext_resource type="Script" uid="uid://jmnxcqupqhs6" path="res://scenes/ui/red_flash.gd" id="15_t1kk3"]
+[ext_resource type="PackedScene" uid="uid://bmab41vwr3vp8" path="res://scenes/ui/battle_over_panel.tscn" id="17_6ofp8"]
+[ext_resource type="PackedScene" path="res://scenes/ui/ultimate_card_qte.tscn" id="18_qte"]
+
+[ext_resource type="Texture2D" path="res://art/demon_king_stunned.png" id="21_stun"]
+
+[ext_resource type="Script" path="res://enemies/demon_king/demon_king.gd" id="22_death"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_07wxo"]
+size = Vector2(256, 100)
+
+[node name="DemonKingBattle" type="Node2D"]
+script = ExtResource("1_kd6yx")
+char_stats = ExtResource("4_oiw7q")
+music = ExtResource("3_n6gaa")
+ghost_enemy_stats = ExtResource("5_icoan")
+gob_enemy_stats = ExtResource("8_mvulk")
+golem_enemy_stats = ExtResource("9_w40i5")
+wolf_enemy_stats = ExtResource("10_wolf")
+boss_mode = true
+metadata/_edit_lock_ = true
+
+[node name="Background" type="Sprite2D" parent="." unique_id=712301287]
+modulate = Color(1, 1, 1, 1)
+texture = ExtResource("19_arena")
+centered = false
+metadata/_edit_lock_ = true
+
+[node name="cardDropArea" type="Area2D" parent="." unique_id=607216516]
+collision_layer = 2
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="cardDropArea" unique_id=662205247]
+position = Vector2(128, 50)
+shape = SubResource("RectangleShape2D_07wxo")
+debug_color = Color(0, 0.6, 0.69803923, 0.13333334)
+
+[node name="EnemyHandler" type="Node2D" parent="." unique_id=1477877682]
+script = ExtResource("4_kd6yx")
+
+
+[node name="DemonKing" parent="EnemyHandler" instance=ExtResource("2_oiw7q")]
+script = ExtResource("22_death")
+position = Vector2(189, 70)
+stats = ExtResource("20_boss")
+appearance_scale = Vector2(1, 1)
+stunned_art = ExtResource("21_stun")
+
+[node name="Player" parent="." unique_id=1793261537 instance=ExtResource("3_agsc7")]
+position = Vector2(52, 88)
+stats = ExtResource("4_oiw7q")
+
+[node name="cardTargetSelector" parent="." unique_id=701353846 instance=ExtResource("3_pll4o")]
+
+[node name="PlayerHandler" type="Node" parent="." unique_id=269296675 node_paths=PackedStringArray("hand")]
+script = ExtResource("8_mxe8n")
+hand = NodePath("../BattleUI/hand")
+
+[node name="BattleUI" type="CanvasLayer" parent="." unique_id=1160700597 groups=["ui_layer"]]
+script = ExtResource("7_icoan")
+
+[node name="hand" type="HBoxContainer" parent="BattleUI" unique_id=658743728]
+anchors_preset = 7
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -75.0
+offset_top = -30.0
+offset_right = 75.0
+grow_horizontal = 2
+grow_vertical = 0
+alignment = 1
+script = ExtResource("2_xd4uy")
+
+[node name="ManaUI" parent="BattleUI" unique_id=2032741011 instance=ExtResource("11_fisqk")]
+char_stats = ExtResource("4_oiw7q")
+
+[node name="Tooltip" parent="BattleUI" unique_id=1737065028 instance=ExtResource("12_mxe8n")]
+offset_top = 5.0
+offset_bottom = 59.0
+
+[node name="EndTurnButton" type="Button" parent="BattleUI" unique_id=319835804]
+unique_name_in_owner = true
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -48.0
+offset_top = -17.0
+offset_right = -3.0
+offset_bottom = -3.0
+grow_horizontal = 0
+grow_vertical = 0
+theme = ExtResource("13_icoan")
+text = "End Turn"
+
+[node name="RedFlash" type="CanvasLayer" parent="." unique_id=925257108]
+layer = 2
+script = ExtResource("15_t1kk3")
+
+[node name="ColorRect" type="ColorRect" parent="RedFlash" unique_id=1594030433]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(1, 0.4509804, 0.38431373, 0)
+
+[node name="Timer" type="Timer" parent="RedFlash" unique_id=1117913449]
+wait_time = 0.15
+one_shot = true
+
+[node name="BattleOverLayer" type="CanvasLayer" parent="." unique_id=586726096]
+layer = 128
+
+[node name="BattleOverPanel" parent="BattleOverLayer" unique_id=29943377 instance=ExtResource("17_6ofp8")]
+visible = false
+
+[node name="UltimateCardQTE" parent="." unique_id=476675993 instance=ExtResource("18_qte")]
+
+
+
+
+[connection signal="defeat_started" from="EnemyHandler/DemonKing" to="." method="_on_boss_defeat_started"]

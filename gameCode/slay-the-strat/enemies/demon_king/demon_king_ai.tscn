@@ -1,0 +1,39 @@
+[gd_scene load_steps=11 format=3]
+
+[ext_resource type="Script" path="res://scenes/enemy/enemy_action_picker.gd" id="1_picker"]
+[ext_resource type="Script" path="res://enemies/demon_king/demon_king_fireball_action.gd" id="2_attack"]
+[ext_resource type="Script" path="res://enemies/gob/gob_block_action.gd" id="3_block"]
+[ext_resource type="Script" path="res://custom_resources/intent.gd" id="4_intent"]
+[ext_resource type="AudioStream" path="res://art/bang.mp3" id="5_attack_sound"]
+[ext_resource type="AudioStream" path="res://art/enemy_block.ogg" id="6_block_sound"]
+[ext_resource type="Texture2D" path="res://art/boom.png" id="7_attack_icon"]
+[ext_resource type="Texture2D" path="res://art/armorIcon.png" id="8_block_icon"]
+
+[sub_resource type="Resource" id="AttackIntent"]
+script = ExtResource("4_intent")
+number = "10"
+icon = ExtResource("7_attack_icon")
+
+[sub_resource type="Resource" id="BlockIntent"]
+script = ExtResource("4_intent")
+number = "8"
+icon = ExtResource("8_block_icon")
+
+[node name="DemonKingAI" type="Node"]
+script = ExtResource("1_picker")
+
+[node name="DemonKingFireball" type="Node" parent="."]
+script = ExtResource("2_attack")
+type = 1
+sound = ExtResource("5_attack_sound")
+intent = SubResource("AttackIntent")
+chance_weight = 1.0
+damage = 10
+
+[node name="DemonKingGuard" type="Node" parent="."]
+script = ExtResource("3_block")
+sound = ExtResource("6_block_sound")
+intent = SubResource("BlockIntent")
+chance_weight = 0.0
+block = 8
+

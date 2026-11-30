@@ -27,9 +27,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		should_start = event.pressed
 
 	if should_start:
-		var path := BATTLE_SCENE_PATH
-		if event is InputEventKey and event.keycode == KEY_E:
-			path = "res://scenes/battle/endless.tscn"
-		var error := get_tree().change_scene_to_file(path)
+		var error := get_tree().change_scene_to_file(BATTLE_SCENE_PATH)
 		if error != OK:
 			push_error("Failed to load battle scene: %s" % error)

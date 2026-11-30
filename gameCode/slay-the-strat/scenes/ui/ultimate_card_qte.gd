@@ -1,13 +1,18 @@
 extends CanvasLayer
 
-const DURATION := 2.0
+const DURATION := 3.0
+const CHARGE_TEXT := "CASTING..."
+const SEQUENCE_TEXT := "PARRY"
 
-@onready var panel: Panel = $Panel
+@onready var panel: PanelContainer = $Panel
+@onready var prompt_label: Label = %PromptLabel
 @onready var keys: HBoxContainer = %Keys
 @onready var meter: ProgressBar = %Meter
 
 var active := false
+var telegraph_active := false
 var elapsed := 0.0
+var telegraph_duration := 0.0
 var sequence: Array[String] = []
 var progress := 0
 var keycaps: Array[PanelContainer] = []
@@ -23,18 +28,39 @@ func _ready() -> void:
 func start(new_sequence: Array[String], success: Callable, failure: Callable) -> void:
 	if active:
 		return
+	var is_parry := telegraph_active
+	telegraph_active = false
 	sequence = new_sequence
 	progress = 0
 	elapsed = 0.0
 	success_callback = success
 	failure_callback = failure
 	active = true
+	prompt_label.text = SEQUENCE_TEXT if is_parry else "COMBO"
+	keys.show()
 	meter.value = 0.0
 	_build_key_prompt()
 	panel.show()
+	panel.reset_size()
+	panel.offset_left = -roundf(panel.size.x / 2)
+	panel.offset_right = panel.offset_left + panel.get_combined_minimum_size().x
+
+func show_telegraph(duration: float) -> void:
+	active = false
+	telegraph_active = true
+	elapsed = 0.0
+	telegraph_duration = maxf(duration, 0.01)
+	prompt_label.text = CHARGE_TEXT
+	keys.hide()
+	meter.value = 0.0
+	panel.show()
+	panel.reset_size()
+	panel.offset_left = -roundf(panel.size.x / 2)
+	panel.offset_right = panel.offset_left + panel.get_combined_minimum_size().x
 
 func _build_key_prompt() -> void:
 	for child in keys.get_children():
+		keys.remove_child(child)
 		child.queue_free()
 	keycaps.clear()
 	keycap_styles.clear()
@@ -54,28 +80,30 @@ func _build_key_prompt() -> void:
 		style.corner_radius_bottom_left = 2
 		keycap.add_theme_stylebox_override("panel", style)
 
-		var label := Label.new()
-		label.text = _direction_letter(direction)
-		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.add_theme_font_size_override("font_size", 9)
-		label.add_theme_color_override("font_color", Color(0.88, 0.84, 1.0))
-		keycap.add_child(label)
+		var key_label := Label.new()
+		key_label.add_theme_font_override("font", ThemeDB.fallback_font)
+		key_label.text = _direction_arrow(direction)
+		key_label.custom_minimum_size = Vector2(10, 10)
+		key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		key_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		key_label.add_theme_color_override("font_color", Color(0.96, 0.93, 1.0))
+		key_label.add_theme_font_size_override("font_size", 10)
+		keycap.add_child(key_label)
 		keys.add_child(keycap)
 		keycaps.append(keycap)
 		keycap_styles.append(style)
 	_update_keycaps()
 
-func _direction_letter(direction: String) -> String:
+func _direction_arrow(direction: String) -> String:
 	match direction:
 		"up":
-			return "W"
+			return "↑"
 		"down":
-			return "S"
+			return "↓"
 		"left":
-			return "A"
+			return "←"
 		"right":
-			return "D"
+			return "→"
 		_:
 			return "?"
 
@@ -94,6 +122,10 @@ func _update_keycaps() -> void:
 		keycaps[index].add_theme_stylebox_override("panel", style)
 
 func _process(delta: float) -> void:
+	if telegraph_active:
+		elapsed += delta
+		meter.value = minf(elapsed / telegraph_duration, 1.0) * 100.0
+		return
 	if not active:
 		return
 	elapsed += delta
@@ -107,13 +139,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	var key_event := event as InputEventKey
 	var direction := ""
 	match key_event.keycode:
-		KEY_W:
+		KEY_W, KEY_UP:
 			direction = "up"
-		KEY_S:
+		KEY_S, KEY_DOWN:
 			direction = "down"
-		KEY_A:
+		KEY_A, KEY_LEFT:
 			direction = "left"
-		KEY_D:
+		KEY_D, KEY_RIGHT:
 			direction = "right"
 		_:
 			return
@@ -124,8 +156,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		if progress >= sequence.size():
 			_resolve(true)
 	else:
-		progress = 0
-		_update_keycaps()
+		_resolve(false)
 
 func _resolve(success: bool) -> void:
 	if not active:

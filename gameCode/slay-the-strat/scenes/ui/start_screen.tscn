@@ -31,4 +31,4 @@ vertical_alignment = 1
 offset_right = 256.0
 offset_top = 124.0
 horizontal_alignment = 1
-text = "E: Endless   |   Enter: Battle"
+text = "Press any key to start"
