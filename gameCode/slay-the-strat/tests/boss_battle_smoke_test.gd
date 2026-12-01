@@ -200,6 +200,14 @@ func _run_test() -> void:
 	if is_instance_valid(boss) or not battle.battle_over_requested:
 		_fail("The explosion must finish and yield to the result screen.")
 		return
+	get_tree().current_scene = null
+	battle.free()
+	var defeat_battle: Node = load("res://scenes/battle/demon_king_battle.tscn").instantiate()
+	get_tree().root.add_child(defeat_battle)
+	get_tree().current_scene = defeat_battle
+	await get_tree().process_frame
+	player = defeat_battle.get_node("Player") as Player
+	player.stats.block = 0
 	player.stats.health = 1
 	player.take_damage(1)
 	await get_tree().create_timer(0.8).timeout
