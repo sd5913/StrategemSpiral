@@ -9,6 +9,8 @@ var mana: int : set = set_mana
 var deck: CardPile
 var discard: CardPile
 var draw_pile: CardPile
+var attack_bonus := 0
+var turn_guard := 0
 var damage_multiplier := 1
 var blood_ritual_loss_per_turn := 0
 
