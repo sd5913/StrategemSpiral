@@ -21,6 +21,14 @@ jobs:
       - name: Install Godot and import the game
         run: bash .codex/setup.sh
 
+      - name: Test boss parry and counter window
+        shell: bash
+        run: |
+          set -o pipefail
+          "$HOME/.cache/sd5913-godot-4.7.2/godot" --headless --fixed-fps 60 --path gameCode/slay-the-strat --scene res://tests/boss_battle_smoke_test.tscn --quit-after 4000 2>&1 | tee "$RUNNER_TEMP/boss-test.log"
+          grep -Fq 'player death and victory passed.' "$RUNNER_TEMP/boss-test.log"
+          if grep -Fq 'SCRIPT ERROR:' "$RUNNER_TEMP/boss-test.log"; then exit 1; fi
+
       - name: Export Linux and Windows builds
         shell: bash
         run: |
