@@ -51,6 +51,9 @@ func _resolve(success: bool) -> void:
 		parry_failed.emit()
 	super._resolve(success)
 
+func _on_wrong_input() -> void:
+	_resolve(false)
+
 func _on_battle_over_casting(_text: String, _type: BattleOverPanel.Type) -> void:
 	telegraph_active = false
 	casting_panel.hide()

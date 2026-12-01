@@ -17,7 +17,7 @@ extends Node2D
 @onready var counter_timer: CounterTimer = get_node_or_null("BossCounterTimer") as CounterTimer
 signal wave_won
 
-const BOSS_COUNTER_WINDOW_SECONDS := 6.5
+const BOSS_COUNTER_WINDOW_SECONDS := 5.0
 
 var endless_wave := 0
 var carried_health := -1
@@ -119,16 +119,16 @@ func _on_enemies_child_order_changed() -> void:
 	
 func _on_enemy_turn_ended() -> void:
 	if boss_mode:
-		if battle_over_requested:
+		if battle_over_requested or player.stats.health <= 0:
+			return
+		if boss_parry_failed:
+			boss_parry_failed = false
+			enemy_handler.start_turn()
 			return
 		if first_boss_turn:
 			first_boss_turn = false
-		elif not boss_parry_failed:
+		else:
 			player_handler.start_turn()
-		if boss_parry_failed:
-			boss_parry_failed = false
-			player_handler.end_turn()
-			return
 		_open_boss_player_turn()
 		return
 	player_handler.start_turn()
@@ -138,8 +138,6 @@ func _on_boss_parry_failed() -> void:
 	boss_parry_failed = true
 
 func _on_counter_window_finished() -> void:
-	if ultimate_card_qte:
-		ultimate_card_qte.cancel()
 	_close_boss_player_turn()
 
 func _open_boss_player_turn() -> void:
@@ -161,6 +159,8 @@ func _close_boss_player_turn() -> void:
 	if not boss_player_turn_active or battle_over_requested:
 		return
 	boss_player_turn_active = false
+	if ultimate_card_qte:
+		ultimate_card_qte.cancel()
 	if counter_timer:
 		counter_timer.stop()
 	for child in enemy_handler.get_children():

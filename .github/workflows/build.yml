@@ -21,6 +21,24 @@ jobs:
       - name: Install Godot and import the game
         run: bash .codex/setup.sh
 
+      - name: Test boss parry and endless waves
+        shell: bash
+        run: |
+          set -o pipefail
+          GODOT="$HOME/.cache/sd5913-godot-4.7.2/godot"
+          PROJECT_DIR="gameCode/slay-the-strat"
+          "$GODOT" --headless --fixed-fps 60 --path "$PROJECT_DIR" \
+            --scene res://tests/boss_battle_smoke_test.tscn --quit-after 4000 \
+            --log-file "$RUNNER_TEMP/boss.log" 2>&1 | tee "$RUNNER_TEMP/boss-output.log"
+          grep -Fq 'player death and victory passed.' "$RUNNER_TEMP/boss-output.log"
+          "$GODOT" --headless --fixed-fps 60 --path "$PROJECT_DIR" \
+            --scene res://scenes/battle/endless_smoke.tscn --quit-after 4000 \
+            --log-file "$RUNNER_TEMP/endless.log" 2>&1 | tee "$RUNNER_TEMP/endless-output.log"
+          grep -Fq 'PASS: three wave victories' "$RUNNER_TEMP/endless-output.log"
+          if grep -Fq 'SCRIPT ERROR:' "$RUNNER_TEMP/boss-output.log" "$RUNNER_TEMP/endless-output.log"; then
+            exit 1
+          fi
+
       - name: Export Linux and Windows builds
         shell: bash
         run: |

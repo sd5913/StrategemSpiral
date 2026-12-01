@@ -1,8 +1,6 @@
 extends Node2D
 
 const REGULAR_SCENE_PATH := "res://scenes/battle/battle.tscn"
-const BOSS_SCENE_PATH := "res://scenes/battle/demon_king_battle.tscn"
-const ENDLESS_SCENE_PATH := "res://scenes/battle/endless.tscn"
 const TITLE_BASE_Y := 18.0
 const TITLE_FLOAT_AMPLITUDE := 1.5
 const TITLE_FLOAT_SPEED := 2.0
@@ -19,8 +17,6 @@ var is_transitioning := false
 
 func _ready() -> void:
 	$ModeMenu/ModeButtons/Regular.pressed.connect(_start_mode.bind(REGULAR_SCENE_PATH))
-	$ModeMenu/ModeButtons/Boss.pressed.connect(_start_mode.bind(BOSS_SCENE_PATH))
-	$ModeMenu/ModeButtons/Endless.pressed.connect(_start_mode.bind(ENDLESS_SCENE_PATH))
 
 
 func _process(delta: float) -> void:

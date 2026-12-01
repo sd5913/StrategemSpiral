@@ -140,8 +140,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if progress >= sequence.size():
 			_resolve(true)
 	else:
-		progress = 0
-		_update_keycaps()
+		_on_wrong_input()
+
+func _on_wrong_input() -> void:
+	progress = 0
+	_update_keycaps()
 
 func _resolve(success: bool) -> void:
 	if not active:
