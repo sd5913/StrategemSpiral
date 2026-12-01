@@ -26,8 +26,8 @@ Slay the Spire styled card combat with mana\
 4 High risk high reward Ultimate cards with combo system\
 Boss level with combo based parry mechanics\
 Endless mode with wave based upgrades!\
-4 Enemy types with unique mechanics:\
-- Wolf (lifesteal)\
-- Golem (Tanks all damage/grants armor to allies)\
-- Skeleton (Has conditional emergency shield)\
-- Goblin (suicide bomber)\
+4 Enemy types with unique mechanics:
+- Wolf (lifesteal)
+- Golem (Tanks all damage/grants armor to allies)
+- Skeleton (Has conditional emergency shield)
+- Goblin (suicide bomber)
