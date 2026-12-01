@@ -62,17 +62,14 @@ func _run_test() -> void:
 	wrong_key.keycode = KEY_D if not first_pattern.begins_with("→") else KEY_A
 	wrong_key.pressed = true
 	Input.parse_input_event(wrong_key)
-	for frame in range(180):
-		if not qte.active:
-			break
-		await get_tree().physics_frame
+	await get_tree().create_timer(0.3).timeout
 	if qte.active:
-		_fail("The parry QTE should resolve after its timer expires.")
+		_fail("Wrong input should resolve the boss parry immediately.")
 		return
 	if player.stats.health != health_before_hit - 20:
-		_fail("An expired QTE should deal the fireball damage.")
+		_fail("Wrong input should deal the fireball damage once.")
 		return
-	if battle.boss_player_turn_active or qte.get("telegraph_active"):
+	if battle.boss_player_turn_active or not battle.battle_ui.boss_cards_locked:
 		_fail("A failed parry should skip the player turn.")
 		return
 	var card_sequence: Array[String] = ["up"]
@@ -81,7 +78,7 @@ func _run_test() -> void:
 	if not card_qte.active or qte.active:
 		_fail("A card QTE should activate independently of the Demon King parry QTE.")
 		return
-	var card_rect: Rect2 = card_qte.get_node("Panel").get_global_rect()
+	var card_rect := card_qte.panel.get_global_rect()
 	if absf(card_rect.get_center().x - 128) > 1 or absf(card_rect.get_center().y - 72) > 1:
 		_fail("The card QTE should retain its large, centered layout in the Demon King battle.")
 		return
@@ -102,11 +99,11 @@ func _run_test() -> void:
 	if second_pattern == first_pattern:
 		_fail("The spell after a miss repeated the previous prompt.")
 		return
-	await get_tree().create_timer(3.2).timeout
+	await get_tree().create_timer(3.3).timeout
 	if player.stats.health != health_before_timeout - 20:
 		_fail("QTE timeout should deal the fireball damage.")
 		return
-	if battle.boss_player_turn_active or qte.get("telegraph_active"):
+	if battle.boss_player_turn_active or not battle.battle_ui.boss_cards_locked:
 		_fail("A QTE timeout should skip the player turn.")
 		return
 	var third_prompt_started := await _wait_for_next_parry(qte, casting_panel)
@@ -157,15 +154,15 @@ func _run_test() -> void:
 	if boss.sprite_2d.texture != boss.stunned_art or boss.intent_ui.visible:
 		_fail("Stun should show the kneeling pose without an attack indicator.")
 		return
-	await get_tree().create_timer(5.2).timeout
+	await get_tree().create_timer(3.5).timeout
 	if not battle.boss_player_turn_active or battle.battle_ui.boss_cards_locked or qte.active or qte.telegraph_active:
 		_fail("The successful-parry player turn should remain open before the counter window expires.")
 		return
-	if not counter_timer.active or not counter_panel.visible or counter_label.text != "COUNTER!":
+	if not counter_timer.active or not counter_panel.visible or counter_label.text != "COUNTER!" or counter_timer.duration != 5.0:
 		_fail("A successful parry should show its counter countdown.")
 		return
 	battle.battle_ui.end_turn_button.pressed.emit()
-	if battle.boss_player_turn_active or not battle.battle_ui.boss_cards_locked:
+	if battle.boss_player_turn_active or not battle.battle_ui.boss_cards_locked or counter_timer.active:
 		_fail("Ending the player turn early should stop the counter window and lock cards.")
 		return
 	await get_tree().create_timer(0.4).timeout
@@ -188,6 +185,10 @@ func _run_test() -> void:
 	if not battle.boss_player_turn_active or not counter_timer.active or not counter_panel.visible or counter_label.text != "COUNTER!":
 		_fail("A successful parry should start the counter countdown.")
 		return
+	await get_tree().create_timer(4.0).timeout
+	if not battle.boss_player_turn_active or not counter_timer.active:
+		_fail("The counter window should remain open before five seconds.")
+		return
 	card_qte.start(
 		["up"],
 		Callable(self, "_fail").bind("Counter expiry should cancel an unfinished ultimate cast."),
@@ -198,13 +199,9 @@ func _run_test() -> void:
 	if counter_rect.position.x < tooltip_rect.end.x or counter_rect.end.x > 256:
 		_fail("The counter timer should sit at the right edge without covering the tooltip.")
 		return
-	await get_tree().create_timer(5.2).timeout
-	if not battle.boss_player_turn_active or not counter_timer.active:
-		_fail("The counter window should remain open before 6.5 seconds.")
-		return
 	await get_tree().create_timer(1.0).timeout
 	if battle.boss_player_turn_active or not battle.battle_ui.boss_cards_locked or counter_timer.active or counter_panel.visible or card_qte.active:
-		_fail("The 6.5-second counter window should cancel the ultimate cast and end the player turn.")
+		_fail("The five-second counter window should cancel the ultimate cast and end the player turn.")
 		return
 	boss.take_damage(999)
 	await get_tree().create_timer(0.34).timeout
@@ -219,6 +216,18 @@ func _run_test() -> void:
 	if is_instance_valid(boss) or not battle.battle_over_requested:
 		_fail("The explosion must finish and yield to the result screen.")
 		return
+	var results := battle.get_node("BattleOverLayer/BattleOverPanel") as BattleOverPanel
+	if results.continue_button.text != "Play Endless" or results.restart_button.text != "Finish Run":
+		_fail("Boss victory should offer Endless or return to the title.")
+		return
+	get_tree().current_scene = null
+	battle.free()
+	var defeat_battle: Node = load("res://scenes/battle/demon_king_battle.tscn").instantiate()
+	get_tree().root.add_child(defeat_battle)
+	get_tree().current_scene = defeat_battle
+	await get_tree().process_frame
+	player = defeat_battle.get_node("Player") as Player
+	player.stats.block = 0
 	player.stats.health = 1
 	player.take_damage(1)
 	await get_tree().create_timer(0.8).timeout
