@@ -28,6 +28,7 @@
 
 [ext_resource type="Script" path="res://enemies/demon_king/demon_king.gd" id="22_death"]
 [ext_resource type="PackedScene" path="res://scenes/ui/demon_king_parry_qte.tscn" id="23_parry_qte"]
+[ext_resource type="PackedScene" path="res://scenes/ui/counter_timer.tscn" id="24_counter"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_07wxo"]
 size = Vector2(256, 100)
@@ -144,6 +145,8 @@ visible = false
 [node name="UltimateCardQTE" parent="." unique_id=476675993 instance=ExtResource("18_qte")]
 
 [node name="DemonKingParryQTE" parent="." instance=ExtResource("23_parry_qte")]
+
+[node name="BossCounterTimer" parent="." instance=ExtResource("24_counter")]
 
 
 

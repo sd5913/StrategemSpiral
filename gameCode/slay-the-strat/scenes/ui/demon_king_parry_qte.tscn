@@ -55,6 +55,7 @@ theme_override_styles/panel = SubResource("StyleBoxFlat_qte")
 theme_override_constants/separation = 1
 
 [node name="CastingLabel" type="Label" parent="CastingPanel/CastingLayout"]
+unique_name_in_owner = true
 theme_override_font_sizes/font_size = 7
 text = "CASTING..."
 horizontal_alignment = 1

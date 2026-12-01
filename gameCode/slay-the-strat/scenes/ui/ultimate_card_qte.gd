@@ -40,6 +40,12 @@ func start(new_sequence: Array[String], success: Callable, failure: Callable) ->
 	_build_key_prompt()
 	panel.show()
 
+func cancel() -> void:
+	active = false
+	panel.hide()
+	success_callback = Callable()
+	failure_callback = Callable()
+
 func _build_key_prompt() -> void:
 	for child in keys.get_children():
 		keys.remove_child(child)
@@ -149,7 +155,4 @@ func _resolve(success: bool) -> void:
 		callback.call()
 
 func _on_battle_over(_text: String, _type: BattleOverPanel.Type) -> void:
-	active = false
-	panel.hide()
-	success_callback = Callable()
-	failure_callback = Callable()
+	cancel()

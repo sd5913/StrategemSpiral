@@ -33,6 +33,10 @@ func _run_test() -> void:
 	var qte := battle.get_node("DemonKingParryQTE") as DemonKingParryQTE
 	var card_qte := battle.get_node("UltimateCardQTE") as UltimateCardQTE
 	var casting_panel := qte.get_node("%CastingPanel") as PanelContainer
+	var counter_timer := battle.get_node("BossCounterTimer") as CounterTimer
+	var counter_panel := counter_timer.get_node("CounterPanel") as PanelContainer
+	var counter_label := counter_panel.get_node("CounterLayout/CounterLabel") as Label
+	var tooltip := battle.get_node("BattleUI/Tooltip") as PanelContainer
 	if not qte.get("active"):
 		_fail("QTE did not start after the boss windup.")
 		return
@@ -58,13 +62,18 @@ func _run_test() -> void:
 	wrong_key.keycode = KEY_D if not first_pattern.begins_with("→") else KEY_A
 	wrong_key.pressed = true
 	Input.parse_input_event(wrong_key)
-	await get_tree().process_frame
-	await get_tree().create_timer(0.3).timeout
-	if player.stats.health != health_before_hit - 20:
-		_fail("Wrong QTE input should deal the fireball damage.")
+	for frame in range(180):
+		if not qte.active:
+			break
+		await get_tree().physics_frame
+	if qte.active:
+		_fail("The parry QTE should resolve after its timer expires.")
 		return
-	if not battle.boss_player_turn_active or qte.get("telegraph_active"):
-		_fail("A failed parry should still give the player a turn.")
+	if player.stats.health != health_before_hit - 20:
+		_fail("An expired QTE should deal the fireball damage.")
+		return
+	if battle.boss_player_turn_active or qte.get("telegraph_active"):
+		_fail("A failed parry should skip the player turn.")
 		return
 	var card_sequence: Array[String] = ["up"]
 	Events.ultimate_card_qte_started.emit(card_sequence, Callable(), Callable())
@@ -84,14 +93,9 @@ func _run_test() -> void:
 	if card_qte.active:
 		_fail("The independent card QTE did not resolve.")
 		return
-	await get_tree().create_timer(5.2).timeout
-	if not battle.boss_player_turn_active or qte.get("active") or qte.get("telegraph_active"):
-		_fail("The boss should wait for the player to end their turn after a failed parry.")
-		return
-	battle.battle_ui.end_turn_button.pressed.emit()
 	var second_prompt_started := await _wait_for_next_parry(qte, casting_panel)
 	if not second_prompt_started:
-		_fail("Boss did not show its separate casting panel and attack after the player ended their turn.")
+		_fail("Boss did not resume attacking after the failed parry skipped the player turn.")
 		return
 	var health_before_timeout := player.stats.health
 	var second_pattern := _read_prompt(qte)
@@ -102,17 +106,12 @@ func _run_test() -> void:
 	if player.stats.health != health_before_timeout - 20:
 		_fail("QTE timeout should deal the fireball damage.")
 		return
-	if not battle.boss_player_turn_active or qte.get("telegraph_active"):
-		_fail("A QTE timeout should end the boss turn and give the player a turn.")
+	if battle.boss_player_turn_active or qte.get("telegraph_active"):
+		_fail("A QTE timeout should skip the player turn.")
 		return
-	await get_tree().create_timer(5.2).timeout
-	if not battle.boss_player_turn_active or qte.get("active") or qte.get("telegraph_active"):
-		_fail("The boss should wait for the player to end their turn after a QTE timeout.")
-		return
-	battle.battle_ui.end_turn_button.pressed.emit()
 	var third_prompt_started := await _wait_for_next_parry(qte, casting_panel)
 	if not third_prompt_started:
-		_fail("Boss did not show its separate casting panel after the player ended their turn.")
+		_fail("Boss did not resume attacking after the QTE timeout skipped the player turn.")
 		return
 
 	var fireball := battle.get_node("BossFireball") as Sprite2D
@@ -160,11 +159,14 @@ func _run_test() -> void:
 		return
 	await get_tree().create_timer(5.2).timeout
 	if not battle.boss_player_turn_active or battle.battle_ui.boss_cards_locked or qte.active or qte.telegraph_active:
-		_fail("The successful-parry player turn should stay open until ended.")
+		_fail("The successful-parry player turn should remain open before the counter window expires.")
+		return
+	if not counter_timer.active or not counter_panel.visible or counter_label.text != "COUNTER!":
+		_fail("A successful parry should show its counter countdown.")
 		return
 	battle.battle_ui.end_turn_button.pressed.emit()
 	if battle.boss_player_turn_active or not battle.battle_ui.boss_cards_locked:
-		_fail("Ending the player turn should lock cards and resume the boss.")
+		_fail("Ending the player turn early should stop the counter window and lock cards.")
 		return
 	await get_tree().create_timer(0.4).timeout
 	if boss.is_stunned or boss.sprite_2d.texture != boss.stats.art or not battle.battle_ui.boss_cards_locked:
@@ -183,6 +185,27 @@ func _run_test() -> void:
 		Input.parse_input_event(key)
 		await get_tree().process_frame
 	await get_tree().create_timer(0.9).timeout
+	if not battle.boss_player_turn_active or not counter_timer.active or not counter_panel.visible or counter_label.text != "COUNTER!":
+		_fail("A successful parry should start the counter countdown.")
+		return
+	card_qte.start(
+		["up"],
+		Callable(self, "_fail").bind("Counter expiry should cancel an unfinished ultimate cast."),
+		Callable(self, "_fail").bind("Counter expiry should cancel an unfinished ultimate cast.")
+	)
+	var counter_rect := counter_panel.get_global_rect()
+	var tooltip_rect := tooltip.get_global_rect()
+	if counter_rect.position.x < tooltip_rect.end.x or counter_rect.end.x > 256:
+		_fail("The counter timer should sit at the right edge without covering the tooltip.")
+		return
+	await get_tree().create_timer(5.2).timeout
+	if not battle.boss_player_turn_active or not counter_timer.active:
+		_fail("The counter window should remain open before 6.5 seconds.")
+		return
+	await get_tree().create_timer(1.0).timeout
+	if battle.boss_player_turn_active or not battle.battle_ui.boss_cards_locked or counter_timer.active or counter_panel.visible or card_qte.active:
+		_fail("The 6.5-second counter window should cancel the ultimate cast and end the player turn.")
+		return
 	boss.take_damage(999)
 	await get_tree().create_timer(0.34).timeout
 	if not boss.dying or battle.battle_over_requested or not battle.battle_ui.boss_cards_locked:

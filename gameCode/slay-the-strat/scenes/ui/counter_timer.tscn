@@ -1,0 +1,66 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/counter_timer.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_counter"]
+bg_color = Color(0.08, 0.07, 0.18, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.44, 0.34, 0.78, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(0.22, 0.12, 0.52, 0.72)
+shadow_size = 1
+content_margin_left = 4.0
+content_margin_right = 4.0
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_counter_meter"]
+bg_color = Color(0.1, 0.09, 0.2, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_counter_fill"]
+bg_color = Color(0.55, 0.39, 0.93, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[node name="BossCounterTimer" type="CanvasLayer"]
+process_mode = 3
+layer = 11
+script = ExtResource("1_script")
+
+[node name="CounterPanel" type="PanelContainer" parent="."]
+custom_minimum_size = Vector2(40, 26)
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -44.0
+offset_top = 4.0
+offset_right = -4.0
+offset_bottom = 30.0
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_counter")
+
+[node name="CounterLayout" type="VBoxContainer" parent="CounterPanel"]
+theme_override_constants/separation = 1
+
+[node name="CounterLabel" type="Label" parent="CounterPanel/CounterLayout"]
+theme_override_font_sizes/font_size = 7
+text = "COUNTER!"
+horizontal_alignment = 1
+
+[node name="CounterMeter" type="ProgressBar" parent="CounterPanel/CounterLayout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(30, 3)
+show_percentage = false
+theme_override_styles/background = SubResource("StyleBoxFlat_counter_meter")
+theme_override_styles/fill = SubResource("StyleBoxFlat_counter_fill")

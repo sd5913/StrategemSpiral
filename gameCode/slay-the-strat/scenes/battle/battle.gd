@@ -12,7 +12,12 @@ extends Node2D
 @onready var player_handler: PlayerHandler = $PlayerHandler as PlayerHandler
 @onready var player: Player = $Player as Player
 @onready var enemy_handler: EnemyHandler = $EnemyHandler as EnemyHandler
+@onready var boss_parry_qte: DemonKingParryQTE = get_node_or_null("DemonKingParryQTE") as DemonKingParryQTE
+@onready var ultimate_card_qte: UltimateCardQTE = get_node_or_null("UltimateCardQTE") as UltimateCardQTE
+@onready var counter_timer: CounterTimer = get_node_or_null("BossCounterTimer") as CounterTimer
 signal wave_won
+
+const BOSS_COUNTER_WINDOW_SECONDS := 6.5
 
 var endless_wave := 0
 var carried_health := -1
@@ -22,6 +27,7 @@ var battle_over_requested := false
 var battle_over_resolution_in_progress := false
 var first_boss_turn := true
 var boss_player_turn_active := false
+var boss_parry_failed := false
 
 
 func _ready() -> void:
@@ -41,6 +47,10 @@ func _ready() -> void:
 	
 	if boss_mode:
 		Events.player_turn_ended.connect(_close_boss_player_turn)
+		if boss_parry_qte:
+			boss_parry_qte.parry_failed.connect(_on_boss_parry_failed)
+		if counter_timer:
+			counter_timer.finished.connect(_on_counter_window_finished)
 	else:
 		Events.player_turn_ended.connect(player_handler.end_turn)
 	Events.player_hand_discarded.connect(enemy_handler.start_turn)
@@ -109,25 +119,50 @@ func _on_enemies_child_order_changed() -> void:
 	
 func _on_enemy_turn_ended() -> void:
 	if boss_mode:
+		if battle_over_requested:
+			return
 		if first_boss_turn:
 			first_boss_turn = false
-		else:
+		elif not boss_parry_failed:
 			player_handler.start_turn()
+		if boss_parry_failed:
+			boss_parry_failed = false
+			player_handler.end_turn()
+			return
 		_open_boss_player_turn()
 		return
 	player_handler.start_turn()
 	enemy_handler.reset_enemy_actions()
+
+func _on_boss_parry_failed() -> void:
+	boss_parry_failed = true
+
+func _on_counter_window_finished() -> void:
+	if ultimate_card_qte:
+		ultimate_card_qte.cancel()
+	_close_boss_player_turn()
 
 func _open_boss_player_turn() -> void:
 	if boss_player_turn_active or battle_over_requested:
 		return
 	boss_player_turn_active = true
 	battle_ui.set_boss_cards_locked(false)
+	if counter_timer and _boss_is_stunned():
+		counter_timer.start(BOSS_COUNTER_WINDOW_SECONDS)
+
+func _boss_is_stunned() -> bool:
+	for child in enemy_handler.get_children():
+		var enemy := child as Enemy
+		if enemy and enemy.is_stunned:
+			return true
+	return false
 
 func _close_boss_player_turn() -> void:
 	if not boss_player_turn_active or battle_over_requested:
 		return
 	boss_player_turn_active = false
+	if counter_timer:
+		counter_timer.stop()
 	for child in enemy_handler.get_children():
 		var enemy := child as Enemy
 		if enemy:
@@ -138,6 +173,8 @@ func _close_boss_player_turn() -> void:
 	
 func _on_boss_defeat_started() -> void:
 	boss_player_turn_active = false
+	if counter_timer:
+		counter_timer.stop()
 	battle_ui.set_boss_cards_locked(true)
 
 func _on_player_died() -> void:
