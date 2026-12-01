@@ -45,3 +45,6 @@ func _process(delta: float) -> void:
 func _on_battle_over_casting(_text: String, _type: BattleOverPanel.Type) -> void:
 	telegraph_active = false
 	casting_panel.hide()
+
+func _on_wrong_input() -> void:
+	_resolve(false)
