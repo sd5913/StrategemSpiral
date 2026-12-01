@@ -146,5 +146,6 @@ func _on_defense_failure(projectile: Sprite2D) -> void:
 	damage_effect.sound = sound
 	var targets: Array[Node] = [target]
 	damage_effect.execute(targets)
+	await impact_tween.finished
 	casting = false
 	Events.enemy_action_completed.emit(enemy)
