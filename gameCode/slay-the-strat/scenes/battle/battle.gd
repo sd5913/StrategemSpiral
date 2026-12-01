@@ -20,11 +20,8 @@ var power_bonus := 0
 var guard_bonus := 0
 var battle_over_requested := false
 var battle_over_resolution_in_progress := false
-var first_boss_window := true
-var boss_defense_succeeded := false
-var punish_timer: Timer
-var punish_window_active := false
-const BOSS_PUNISH_WINDOW_SECONDS := 5.0
+var first_boss_turn := true
+var boss_player_turn_active := false
 
 
 func _ready() -> void:
@@ -43,7 +40,7 @@ func _ready() -> void:
 	Events.enemy_turn_ended.connect(_on_enemy_turn_ended)
 	
 	if boss_mode:
-		Events.player_turn_ended.connect(_close_boss_punish_window)
+		Events.player_turn_ended.connect(_close_boss_player_turn)
 	else:
 		Events.player_turn_ended.connect(player_handler.end_turn)
 	Events.player_hand_discarded.connect(enemy_handler.start_turn)
@@ -52,12 +49,7 @@ func _ready() -> void:
 	Events.battle_over_resolution_finished.connect(_on_battle_over_resolution_finished)
 	Events.battle_over_screen_requested.connect(_on_battle_over_requested)
 	if boss_mode:
-		punish_timer = Timer.new()
-		punish_timer.one_shot = true
-		add_child(punish_timer)
-		punish_timer.timeout.connect(Events.player_turn_ended.emit)
 		battle_ui.set_boss_cards_locked(true)
-		Events.boss_defense_resolved.connect(_on_boss_defense_resolved)
 	
 	start_battle(new_stats)
 	if boss_mode:
@@ -117,36 +109,25 @@ func _on_enemies_child_order_changed() -> void:
 	
 func _on_enemy_turn_ended() -> void:
 	if boss_mode:
-		if boss_defense_succeeded:
-			boss_defense_succeeded = false
-			if first_boss_window:
-				first_boss_window = false
-			else:
-				player_handler.start_turn()
-			_open_boss_punish_window()
-			return
-		# A failed parry lets the boss repeat the spell rather than granting free attacks.
-		enemy_handler.reset_enemy_actions()
-		enemy_handler.start_turn()
+		if first_boss_turn:
+			first_boss_turn = false
+		else:
+			player_handler.start_turn()
+		_open_boss_player_turn()
 		return
 	player_handler.start_turn()
 	enemy_handler.reset_enemy_actions()
 
-func _on_boss_defense_resolved(success: bool) -> void:
-	boss_defense_succeeded = success
-
-func _open_boss_punish_window() -> void:
-	if punish_window_active or battle_over_requested:
+func _open_boss_player_turn() -> void:
+	if boss_player_turn_active or battle_over_requested:
 		return
-	punish_window_active = true
+	boss_player_turn_active = true
 	battle_ui.set_boss_cards_locked(false)
-	punish_timer.start(BOSS_PUNISH_WINDOW_SECONDS)
 
-func _close_boss_punish_window() -> void:
-	if not punish_window_active or battle_over_requested:
+func _close_boss_player_turn() -> void:
+	if not boss_player_turn_active or battle_over_requested:
 		return
-	punish_timer.stop()
-	punish_window_active = false
+	boss_player_turn_active = false
 	for child in enemy_handler.get_children():
 		var enemy := child as Enemy
 		if enemy:
@@ -156,8 +137,7 @@ func _close_boss_punish_window() -> void:
 	player_handler.end_turn()
 	
 func _on_boss_defeat_started() -> void:
-	punish_timer.stop()
-	punish_window_active = false
+	boss_player_turn_active = false
 	battle_ui.set_boss_cards_locked(true)
 
 func _on_player_died() -> void:

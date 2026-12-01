@@ -7,13 +7,14 @@ const FIREBALL_TRAVEL_SECONDS := 2.5
 
 const RETURN_SECONDS := 0.48
 
-@export var damage := 10
+@export var damage := 20
 var casting := false
 var last_pattern: Array[String] = []
 
 func _next_pattern() -> Array[String]:
 	var pattern := PARRY_DIRECTIONS.duplicate()
 	pattern.shuffle()
+	pattern.append(PARRY_DIRECTIONS[randi_range(0, PARRY_DIRECTIONS.size() - 1)])
 	if pattern == last_pattern:
 		pattern.push_back(pattern.pop_front())
 	last_pattern = pattern
@@ -38,9 +39,11 @@ func perform_action() -> void:
 	var sigil := _create_charge_sigil(enemy.global_position + Vector2(0, -25))
 
 	var battle_scene := enemy.get_parent().get_parent()
-	var qte := battle_scene.get_node_or_null("UltimateCardQTE")
-	if qte and qte.has_method("show_telegraph"):
+	var qte := battle_scene.get_node_or_null("DemonKingParryQTE") as DemonKingParryQTE
+	if qte:
 		qte.show_telegraph(SPELL_WINDUP_SECONDS)
+	else:
+		push_error("Demon King battle is missing its parry QTE scene.")
 	var sprite_rest_position := enemy.sprite_2d.position
 	var windup := enemy.create_tween()
 	windup.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
@@ -73,7 +76,7 @@ func _create_charge_sigil(world_position: Vector2) -> Line2D:
 func _release_spell(
 	projectile: Sprite2D,
 	sigil: Line2D,
-	qte: Node,
+	qte: DemonKingParryQTE,
 	battle_scene: Node,
 	sprite_rest_position: Vector2
 ) -> void:
@@ -95,19 +98,14 @@ func _release_spell(
 	sigil_tween.parallel().tween_property(sigil, "modulate:a", 0.0, 0.28)
 	sigil_tween.tween_callback(sigil.queue_free)
 	var pattern := _next_pattern()
-	if qte and qte.has_method("start"):
+	if qte:
 		qte.start(
 			pattern,
 			Callable(self, "_on_defense_success").bind(projectile, projectile_tween),
 			Callable(self, "_on_defense_failure").bind(projectile)
 		)
 	else:
-		push_error("Demon King battle is missing its UltimateCardQTE node.")
-		Events.ultimate_card_qte_started.emit(
-			pattern,
-			Callable(self, "_on_defense_success").bind(projectile, projectile_tween),
-			Callable(self, "_on_defense_failure").bind(projectile)
-		)
+		_on_defense_failure(projectile)
 
 func _on_defense_success(projectile: Sprite2D, incoming: Tween) -> void:
 	incoming.kill()
@@ -128,7 +126,6 @@ func _on_reflected_hit(projectile: Sprite2D) -> void:
 	enemy.is_stunned = true
 	enemy.play_boss_stagger()
 	casting = false
-	Events.boss_defense_resolved.emit(true)
 	Events.enemy_action_completed.emit(enemy)
 
 func _on_defense_failure(projectile: Sprite2D) -> void:
@@ -150,5 +147,4 @@ func _on_defense_failure(projectile: Sprite2D) -> void:
 	var targets: Array[Node] = [target]
 	damage_effect.execute(targets)
 	casting = false
-	Events.boss_defense_resolved.emit(false)
 	Events.enemy_action_completed.emit(enemy)

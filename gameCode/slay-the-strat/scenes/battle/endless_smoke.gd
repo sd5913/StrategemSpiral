@@ -25,6 +25,14 @@ func exercise() -> void:
 			return fail("health carry")
 	if run.wave != 4 or run.power != 2 or run.battle.player.stats.block != 2:
 		return fail("upgrade carry")
+	var axe := load("res://characters/warrior/cards/warrior_axe_attack.tres") as Card
+	var sweep := load("res://characters/warrior/cards/warrior_sweep_attack.tres") as Card
+	var axe_tooltip := axe.get_tooltip_text(run.battle.player.stats)
+	var sweep_tooltip := sweep.get_tooltip_text(run.battle.player.stats)
+	if not axe_tooltip.contains('[color="ff0000"]8[/color]'):
+		return fail("upgraded axe tooltip damage")
+	if not sweep_tooltip.contains('[color="ff0000"] 5 [/color]'):
+		return fail("upgraded sweep tooltip damage")
 	run.battle.player.stats.health = 0
 	Events.player_died.emit()
 	if run.choosing or not get_tree().paused:

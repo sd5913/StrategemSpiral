@@ -1,4 +1,4 @@
-[gd_scene load_steps=27 format=3]
+[gd_scene load_steps=28 format=3]
 
 [ext_resource type="Script" uid="uid://dido2sq7gkeo7" path="res://scenes/battle/battle.gd" id="1_kd6yx"]
 [ext_resource type="PackedScene" uid="uid://crub4iq8afdsu" path="res://scenes/enemy/enemy.tscn" id="2_oiw7q"]
@@ -27,6 +27,7 @@
 [ext_resource type="Texture2D" path="res://art/demon_king_stunned.png" id="21_stun"]
 
 [ext_resource type="Script" path="res://enemies/demon_king/demon_king.gd" id="22_death"]
+[ext_resource type="PackedScene" path="res://scenes/ui/demon_king_parry_qte.tscn" id="23_parry_qte"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_07wxo"]
 size = Vector2(256, 100)
@@ -142,6 +143,7 @@ visible = false
 
 [node name="UltimateCardQTE" parent="." unique_id=476675993 instance=ExtResource("18_qte")]
 
+[node name="DemonKingParryQTE" parent="." instance=ExtResource("23_parry_qte")]
 
 
 

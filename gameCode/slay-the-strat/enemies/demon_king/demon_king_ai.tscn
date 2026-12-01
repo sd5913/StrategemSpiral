@@ -11,7 +11,7 @@
 
 [sub_resource type="Resource" id="AttackIntent"]
 script = ExtResource("4_intent")
-number = "10"
+number = "20"
 icon = ExtResource("7_attack_icon")
 
 [sub_resource type="Resource" id="BlockIntent"]
@@ -28,7 +28,7 @@ type = 1
 sound = ExtResource("5_attack_sound")
 intent = SubResource("AttackIntent")
 chance_weight = 1.0
-damage = 10
+damage = 20
 
 [node name="DemonKingGuard" type="Node" parent="."]
 script = ExtResource("3_block")

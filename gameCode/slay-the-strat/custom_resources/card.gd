@@ -19,6 +19,9 @@ enum Target{SELF, SINGLE_ENEMY, ALL_ENEMIES, EVERYONE}
 func is_single_targeted() -> bool:
 	return target == Target.SINGLE_ENEMY
 
+func get_tooltip_text(_char_stats: CharacterStats) -> String:
+	return tooltip_text
+
 func play_card_sound() -> void:
 	SfxPlayer.play(sound)
 

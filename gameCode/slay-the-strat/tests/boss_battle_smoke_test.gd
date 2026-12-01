@@ -8,6 +8,18 @@ func _read_prompt(qte: Node) -> String:
 		letters += keycap.get_child(0).text
 	return letters
 
+func _wait_for_next_parry(qte: DemonKingParryQTE, casting_panel: PanelContainer) -> bool:
+	var saw_casting_panel := false
+	var saw_cast_progress := false
+	for frame in range(360):
+		if qte.telegraph_active:
+			saw_casting_panel = casting_panel.visible and not qte.panel.visible
+			saw_cast_progress = saw_cast_progress or qte.casting_meter.value > 0.0
+		if qte.active:
+			return saw_casting_panel and saw_cast_progress and not casting_panel.visible and qte.panel.visible
+		await get_tree().physics_frame
+	return false
+
 func _ready() -> void:
 	call_deferred("_run_test")
 
@@ -18,37 +30,68 @@ func _run_test() -> void:
 	await get_tree().process_frame
 	await get_tree().create_timer(2.1).timeout
 
-	var qte: Node = battle.get_node("UltimateCardQTE")
+	var qte := battle.get_node("DemonKingParryQTE") as DemonKingParryQTE
+	var card_qte := battle.get_node("UltimateCardQTE") as UltimateCardQTE
+	var casting_panel := qte.get_node("%CastingPanel") as PanelContainer
 	if not qte.get("active"):
 		_fail("QTE did not start after the boss windup.")
+		return
+	if card_qte.active or casting_panel.visible:
+		_fail("The parry QTE should not activate the card QTE or casting panel.")
 		return
 	if qte.get("progress") != 0:
 		_fail("QTE must wait for player input after it appears.")
 		return
 	var player := battle.get_node("Player") as Player
-	var prompt := qte.get_node("Panel") as Control
+	var prompt := qte.get_node("Panel") as PanelContainer
 	var rect := prompt.get_global_rect()
 	print("Parry HUD: ", rect)
-	if rect.end.y > 30 or rect.size.x > 120 or absf(rect.get_center().x - 128) > 1:
-		_fail("Parry HUD must fit in the top strip and stay centered.")
+	if rect.end.y > 40 or rect.size.x > 120 or absf(rect.get_center().x - 128) > 1:
+		_fail("The Demon King parry prompt must use the branch's compact top-center layout.")
 		return
 	var health_before_hit := player.stats.health
 	var wrong_key := InputEventKey.new()
 	var first_pattern := _read_prompt(qte)
+	if first_pattern.length() != 5:
+		_fail("The Demon King parry prompt should contain five inputs.")
+		return
 	wrong_key.keycode = KEY_D if not first_pattern.begins_with("→") else KEY_A
 	wrong_key.pressed = true
 	Input.parse_input_event(wrong_key)
 	await get_tree().process_frame
 	await get_tree().create_timer(0.3).timeout
-	if player.stats.health != health_before_hit - 10:
+	if player.stats.health != health_before_hit - 20:
 		_fail("Wrong QTE input should deal the fireball damage.")
 		return
-	if not qte.get("telegraph_active"):
-		_fail("Boss should start charging its next fireball after a failed parry.")
+	if not battle.boss_player_turn_active or qte.get("telegraph_active"):
+		_fail("A failed parry should still give the player a turn.")
 		return
-	await get_tree().create_timer(2.1).timeout
-	if not qte.get("active"):
-		_fail("Boss did not restart its QTE after the failed-parry recovery windup.")
+	var card_sequence: Array[String] = ["up"]
+	Events.ultimate_card_qte_started.emit(card_sequence, Callable(), Callable())
+	await get_tree().process_frame
+	if not card_qte.active or qte.active:
+		_fail("A card QTE should activate independently of the Demon King parry QTE.")
+		return
+	var card_rect := card_qte.get_node("Panel").get_global_rect()
+	if absf(card_rect.get_center().x - 128) > 1 or absf(card_rect.get_center().y - 72) > 1:
+		_fail("The card QTE should retain its large, centered layout in the Demon King battle.")
+		return
+	var card_key := InputEventKey.new()
+	card_key.keycode = KEY_UP
+	card_key.pressed = true
+	Input.parse_input_event(card_key)
+	await get_tree().process_frame
+	if card_qte.active:
+		_fail("The independent card QTE did not resolve.")
+		return
+	await get_tree().create_timer(5.2).timeout
+	if not battle.boss_player_turn_active or qte.get("active") or qte.get("telegraph_active"):
+		_fail("The boss should wait for the player to end their turn after a failed parry.")
+		return
+	battle.battle_ui.end_turn_button.pressed.emit()
+	var second_prompt_started := await _wait_for_next_parry(qte, casting_panel)
+	if not second_prompt_started:
+		_fail("Boss did not show its separate casting panel and attack after the player ended their turn.")
 		return
 	var health_before_timeout := player.stats.health
 	var second_pattern := _read_prompt(qte)
@@ -56,21 +99,26 @@ func _run_test() -> void:
 		_fail("The spell after a miss repeated the previous prompt.")
 		return
 	await get_tree().create_timer(3.2).timeout
-	if player.stats.health != health_before_timeout - 10:
+	if player.stats.health != health_before_timeout - 20:
 		_fail("QTE timeout should deal the fireball damage.")
 		return
-	if not qte.get("telegraph_active"):
-		_fail("Boss should begin another windup after the QTE timeout.")
+	if not battle.boss_player_turn_active or qte.get("telegraph_active"):
+		_fail("A QTE timeout should end the boss turn and give the player a turn.")
 		return
-	await get_tree().create_timer(2.1).timeout
-	if not qte.get("active"):
-		_fail("Boss did not restart its QTE after timeout recovery.")
+	await get_tree().create_timer(5.2).timeout
+	if not battle.boss_player_turn_active or qte.get("active") or qte.get("telegraph_active"):
+		_fail("The boss should wait for the player to end their turn after a QTE timeout.")
+		return
+	battle.battle_ui.end_turn_button.pressed.emit()
+	var third_prompt_started := await _wait_for_next_parry(qte, casting_panel)
+	if not third_prompt_started:
+		_fail("Boss did not show its separate casting panel after the player ended their turn.")
 		return
 
 	var fireball := battle.get_node("BossFireball") as Sprite2D
 	var third_pattern := _read_prompt(qte)
-	if third_pattern == second_pattern or third_pattern.length() != 4:
-		_fail("Expected a fresh four-key prompt after timeout.")
+	if third_pattern == second_pattern or third_pattern.length() != 5:
+		_fail("Expected a fresh five-key prompt after timeout.")
 		return
 	for letter in third_pattern:
 		var key_event := InputEventKey.new()
@@ -88,7 +136,7 @@ func _run_test() -> void:
 		return
 	var contact := fireball.global_position
 	await get_tree().create_timer(0.045).timeout
-	if contact.distance_to(fireball.global_position) > 1 or battle.punish_window_active:
+	if contact.distance_to(fireball.global_position) > 1 or battle.boss_player_turn_active:
 		_fail("Parry must hold at sword contact before launch.")
 		return
 	await get_tree().create_timer(0.28).timeout
@@ -96,7 +144,7 @@ func _run_test() -> void:
 		_fail("Return flight must be visible before impact.")
 		return
 	await get_tree().create_timer(0.25).timeout
-	if not boss.is_stunned or not battle.punish_window_active:
+	if not boss.is_stunned or not battle.boss_player_turn_active:
 		_fail("Correct QTE input did not stagger the boss and open the card window.")
 		return
 	if not is_instance_valid(boss.stagger_stars) or boss.stagger_stars.get_child_count() != 3:
@@ -110,20 +158,21 @@ func _run_test() -> void:
 	if boss.sprite_2d.texture != boss.stunned_art or boss.intent_ui.visible:
 		_fail("Stun should show the kneeling pose without an attack indicator.")
 		return
-	battle.battle_ui.end_turn_button.pressed.emit()
-	if battle.punish_window_active or not battle.punish_timer.is_stopped():
-		_fail("Ending early must disarm the original card-window timer.")
+	await get_tree().create_timer(5.2).timeout
+	if not battle.boss_player_turn_active or battle.battle_ui.boss_cards_locked or qte.active or qte.telegraph_active:
+		_fail("The successful-parry player turn should stay open until ended.")
 		return
-	await get_tree().create_timer(5.0).timeout
+	battle.battle_ui.end_turn_button.pressed.emit()
+	if battle.boss_player_turn_active or not battle.battle_ui.boss_cards_locked:
+		_fail("Ending the player turn should lock cards and resume the boss.")
+		return
+	await get_tree().create_timer(0.4).timeout
 	if boss.is_stunned or boss.sprite_2d.texture != boss.stats.art or not battle.battle_ui.boss_cards_locked:
 		_fail("Closing the card window must restore the standing boss and lock the hand.")
 		return
-	for frame in range(360):
-		if qte.active:
-			break
-		await get_tree().physics_frame
+	var next_prompt_started := await _wait_for_next_parry(qte, casting_panel)
 	var fourth_pattern := _read_prompt(qte)
-	if not qte.active or fourth_pattern == third_pattern:
+	if not next_prompt_started or fourth_pattern == third_pattern:
 		_fail("The spell after a successful parry must offer a new prompt.")
 		return
 	print("Parry prompts across miss, timeout and stun recovery: ", [first_pattern, second_pattern, third_pattern, fourth_pattern])
@@ -147,7 +196,13 @@ func _run_test() -> void:
 	if is_instance_valid(boss) or not battle.battle_over_requested:
 		_fail("The explosion must finish and yield to the result screen.")
 		return
-	print("Sword contact, charged return, boss explosion and victory passed.")
+	player.stats.health = 1
+	player.take_damage(1)
+	await get_tree().create_timer(0.8).timeout
+	if not is_instance_valid(player) or not player.is_defeated or absf(player.sprite_2d.rotation) < deg_to_rad(60):
+		_fail("A defeated player should remain visible lying down.")
+		return
+	print("Sword contact, turn-based boss, player death and victory passed.")
 	get_tree().quit(0)
 
 func _fail(message: String) -> void:

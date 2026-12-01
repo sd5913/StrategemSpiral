@@ -1,18 +1,17 @@
+class_name UltimateCardQTE
 extends CanvasLayer
 
 const DURATION := 3.0
-const CHARGE_TEXT := "CASTING..."
-const SEQUENCE_TEXT := "PARRY"
 
-@onready var panel: PanelContainer = $Panel
+@export var listen_for_card_qte := true
+
+@onready var panel: Control = $Panel
 @onready var prompt_label: Label = %PromptLabel
 @onready var keys: HBoxContainer = %Keys
 @onready var meter: ProgressBar = %Meter
 
 var active := false
-var telegraph_active := false
 var elapsed := 0.0
-var telegraph_duration := 0.0
 var sequence: Array[String] = []
 var progress := 0
 var keycaps: Array[PanelContainer] = []
@@ -22,41 +21,24 @@ var failure_callback: Callable
 
 func _ready() -> void:
 	panel.hide()
-	Events.ultimate_card_qte_started.connect(start)
+	if listen_for_card_qte:
+		Events.ultimate_card_qte_started.connect(start)
 	Events.battle_over_screen_requested.connect(_on_battle_over)
 
 func start(new_sequence: Array[String], success: Callable, failure: Callable) -> void:
 	if active:
 		return
-	var is_parry := telegraph_active
-	telegraph_active = false
 	sequence = new_sequence
 	progress = 0
 	elapsed = 0.0
 	success_callback = success
 	failure_callback = failure
 	active = true
-	prompt_label.text = SEQUENCE_TEXT if is_parry else "COMBO"
+	prompt_label.text = "COMBO"
 	keys.show()
 	meter.value = 0.0
 	_build_key_prompt()
 	panel.show()
-	panel.reset_size()
-	panel.offset_left = -roundf(panel.size.x / 2)
-	panel.offset_right = panel.offset_left + panel.get_combined_minimum_size().x
-
-func show_telegraph(duration: float) -> void:
-	active = false
-	telegraph_active = true
-	elapsed = 0.0
-	telegraph_duration = maxf(duration, 0.01)
-	prompt_label.text = CHARGE_TEXT
-	keys.hide()
-	meter.value = 0.0
-	panel.show()
-	panel.reset_size()
-	panel.offset_left = -roundf(panel.size.x / 2)
-	panel.offset_right = panel.offset_left + panel.get_combined_minimum_size().x
 
 func _build_key_prompt() -> void:
 	for child in keys.get_children():
@@ -122,10 +104,6 @@ func _update_keycaps() -> void:
 		keycaps[index].add_theme_stylebox_override("panel", style)
 
 func _process(delta: float) -> void:
-	if telegraph_active:
-		elapsed += delta
-		meter.value = minf(elapsed / telegraph_duration, 1.0) * 100.0
-		return
 	if not active:
 		return
 	elapsed += delta
@@ -156,7 +134,8 @@ func _unhandled_input(event: InputEvent) -> void:
 		if progress >= sequence.size():
 			_resolve(true)
 	else:
-		_resolve(false)
+		progress = 0
+		_update_keycaps()
 
 func _resolve(success: bool) -> void:
 	if not active:

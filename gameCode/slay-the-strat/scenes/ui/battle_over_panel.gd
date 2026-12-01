@@ -45,7 +45,7 @@ func show_screen(text: String, type: Type) -> void:
 		elif scene.scene_file_path == BOSS:
 			next_scene = ENDLESS
 			finish_run = true
-			text = "Demon King defeated!"
+			text = "Demon King\nDefeated!"
 			continue_button.text = "Play Endless"
 			restart_button.text = "Finish Run"
 	label.text = text

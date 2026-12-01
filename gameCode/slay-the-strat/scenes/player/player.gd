@@ -10,7 +10,6 @@ const WHITE_SPRITE_MATERIAL := preload("res://art/white_sprite_material.tres")
 
 var shiver_tween: Tween
 var shiver_origin := Vector2.ZERO
-var damage_tween: Tween
 var is_defeated := false
 
 const ATTACK_STOP_GAP := 20.0
@@ -18,9 +17,6 @@ const ATTACK_LUNGE_SPEED := 560.0
 const ATTACK_LUNGE_MIN_TIME := 0.10
 const ATTACK_LUNGE_MAX_TIME := 0.22
 const ATTACK_HIT_PAUSE := 0.045
-const HIT_RECOIL_DISTANCE := 18.0
-const HIT_RECOIL_TIME := 0.10
-const HIT_RECOVER_TIME := 0.16
 
 func _ready() -> void:
 	shiver_origin = position
@@ -153,32 +149,32 @@ func parry_fireball(projectile: Sprite2D, motion: Tween) -> void:
 func take_damage(damage: int) -> void:
 	if stats.health <= 0 or is_defeated:
 		return
-	if damage_tween and damage_tween.is_running():
-		damage_tween.kill()
-
-	# Move only the character sprite so the health UI remains anchored.
-	var home_position := sprite_2d.position
-	var home_rotation := sprite_2d.rotation
-	var recoil_direction := _get_recoil_direction()
-	var hit_position := home_position + Vector2(recoil_direction * HIT_RECOIL_DISTANCE, -3.0)
-	stats.take_damage(damage)
-	Shaker.shake(self, 5, 0.10)
 	sprite_2d.material = WHITE_SPRITE_MATERIAL
 
-	damage_tween = create_tween()
-	damage_tween.tween_property(sprite_2d, "position", hit_position, HIT_RECOIL_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	damage_tween.parallel().tween_property(sprite_2d, "rotation", deg_to_rad(8.0 * -recoil_direction), HIT_RECOIL_TIME)
-	damage_tween.tween_interval(0.035)
-	if stats.health <= 0:
-		is_defeated = true
-		damage_tween.tween_property(sprite_2d, "position", hit_position + Vector2(recoil_direction * 8.0, 8.0), 0.20).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
-		damage_tween.parallel().tween_property(sprite_2d, "rotation", deg_to_rad(82.0 * -recoil_direction), 0.20)
-		damage_tween.parallel().tween_property(sprite_2d, "modulate:a", 0.0, 0.35)
-		damage_tween.tween_callback(func(): Events.player_died.emit())
-	else:
-		damage_tween.tween_property(sprite_2d, "position", home_position, HIT_RECOVER_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-		damage_tween.parallel().tween_property(sprite_2d, "rotation", home_rotation, HIT_RECOVER_TIME)
-		damage_tween.tween_callback(func(): sprite_2d.material = null)
+	var tween := create_tween()
+	tween.tween_callback(Shaker.shake.bind(self, 16, 0.15))
+	tween.tween_callback(stats.take_damage.bind(damage))
+	tween.tween_interval(0.18)
+
+	tween.finished.connect(
+		func():
+			sprite_2d.material = null
+			if stats.health <= 0:
+				is_defeated = true
+				_play_death_animation()
+	)
+
+func _play_death_animation() -> void:
+	var recoil_direction := _get_recoil_direction()
+	var death_tween := create_tween()
+	death_tween.tween_property(
+		sprite_2d,
+		"position",
+		sprite_2d.position + Vector2(recoil_direction * 8.0, 8.0),
+		0.20
+	).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_IN)
+	death_tween.parallel().tween_property(sprite_2d, "rotation", deg_to_rad(82.0 * -recoil_direction), 0.20)
+	death_tween.tween_callback(Events.player_died.emit)
 
 func _get_recoil_direction() -> float:
 	var nearest_enemy: Node2D

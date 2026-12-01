@@ -1,0 +1,100 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scenes/ui/demon_king_parry_qte.gd" id="1_script"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qte"]
+bg_color = Color(0.08, 0.07, 0.18, 0.96)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.44, 0.34, 0.78, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+shadow_color = Color(0.22, 0.12, 0.52, 0.72)
+shadow_size = 1
+content_margin_left = 4.0
+content_margin_right = 4.0
+content_margin_top = 2.0
+content_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_meter_background"]
+bg_color = Color(0.1, 0.09, 0.2, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_meter_fill"]
+bg_color = Color(0.55, 0.39, 0.93, 1)
+corner_radius_top_left = 2
+corner_radius_top_right = 2
+corner_radius_bottom_right = 2
+corner_radius_bottom_left = 2
+
+[node name="DemonKingParryQTE" type="CanvasLayer"]
+process_mode = 3
+layer = 11
+script = ExtResource("1_script")
+listen_for_card_qte = false
+
+[node name="CastingPanel" type="PanelContainer" parent="."]
+unique_name_in_owner = true
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -44.0
+offset_top = 4.0
+offset_right = 44.0
+offset_bottom = 30.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_qte")
+
+[node name="CastingLayout" type="VBoxContainer" parent="CastingPanel"]
+theme_override_constants/separation = 1
+
+[node name="CastingLabel" type="Label" parent="CastingPanel/CastingLayout"]
+theme_override_font_sizes/font_size = 7
+text = "CASTING..."
+horizontal_alignment = 1
+
+[node name="CastingMeter" type="ProgressBar" parent="CastingPanel/CastingLayout"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 3)
+show_percentage = false
+theme_override_styles/background = SubResource("StyleBoxFlat_meter_background")
+theme_override_styles/fill = SubResource("StyleBoxFlat_meter_fill")
+
+[node name="Panel" type="PanelContainer" parent="."]
+anchor_left = 0.5
+anchor_right = 0.5
+offset_left = -60.0
+offset_top = 4.0
+offset_right = 60.0
+offset_bottom = 32.0
+grow_horizontal = 2
+theme_override_styles/panel = SubResource("StyleBoxFlat_qte")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel"]
+theme_override_constants/separation = 1
+
+[node name="Row" type="HBoxContainer" parent="Panel/VBoxContainer"]
+alignment = 1
+theme_override_constants/separation = 4
+
+[node name="PromptLabel" type="Label" parent="Panel/VBoxContainer/Row"]
+unique_name_in_owner = true
+theme_override_font_sizes/font_size = 7
+text = "PARRY"
+
+[node name="Keys" type="HBoxContainer" parent="Panel/VBoxContainer/Row"]
+unique_name_in_owner = true
+theme_override_constants/separation = 2
+
+[node name="Meter" type="ProgressBar" parent="Panel/VBoxContainer"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(56, 3)
+show_percentage = false
+theme_override_styles/background = SubResource("StyleBoxFlat_meter_background")
+theme_override_styles/fill = SubResource("StyleBoxFlat_meter_fill")

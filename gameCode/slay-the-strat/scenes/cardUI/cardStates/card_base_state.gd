@@ -25,7 +25,10 @@ func on_mouse_entered() -> void:
 	if not card_ui.playable or card_ui.disabled:
 		return
 	card_ui.panel.set("theme_override_styles/panel", card_ui.get_hover_stylebox())
-	Events.card_tooltip_requested.emit(card_ui.card.icon, card_ui.card.tooltip_text)
+	Events.card_tooltip_requested.emit(
+		card_ui.card.icon,
+		card_ui.card.get_tooltip_text(card_ui.char_stats)
+	)
 	
 func on_mouse_exited() -> void:
 	if not card_ui.playable or card_ui.disabled:

@@ -10,6 +10,6 @@ id = "warrior_sweep"
 target = 2
 cost = 2
 icon = ExtResource("1_lehm2")
-tooltip_text = "[center]Deals[color=\"ff0000\"] 3 [/color]cleave[/center]"
+tooltip_text = "[center]Deals[color=\"ff0000\"] {damage} [/color]cleave[/center]"
 sound = ExtResource("3_xdsry")
 metadata/_custom_type_script = "uid://c2e2e2q6iflwi"
