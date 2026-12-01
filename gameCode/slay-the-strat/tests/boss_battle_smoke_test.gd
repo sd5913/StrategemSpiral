@@ -63,35 +63,12 @@ func _run_test() -> void:
 	if player.stats.health != health_before_hit - 20:
 		_fail("Wrong QTE input should deal the fireball damage.")
 		return
-	if not battle.boss_player_turn_active or qte.get("telegraph_active"):
-		_fail("A failed parry should still give the player a turn.")
+	if battle.boss_player_turn_active or not battle.battle_ui.boss_cards_locked:
+		_fail("A miss must keep the hand locked.")
 		return
-	var card_sequence: Array[String] = ["up"]
-	Events.ultimate_card_qte_started.emit(card_sequence, Callable(), Callable())
-	await get_tree().process_frame
-	if not card_qte.active or qte.active:
-		_fail("A card QTE should activate independently of the Demon King parry QTE.")
-		return
-	var card_rect := card_qte.get_node("Panel").get_global_rect()
-	if absf(card_rect.get_center().x - 128) > 1 or absf(card_rect.get_center().y - 72) > 1:
-		_fail("The card QTE should retain its large, centered layout in the Demon King battle.")
-		return
-	var card_key := InputEventKey.new()
-	card_key.keycode = KEY_UP
-	card_key.pressed = true
-	Input.parse_input_event(card_key)
-	await get_tree().process_frame
-	if card_qte.active:
-		_fail("The independent card QTE did not resolve.")
-		return
-	await get_tree().create_timer(5.2).timeout
-	if not battle.boss_player_turn_active or qte.get("active") or qte.get("telegraph_active"):
-		_fail("The boss should wait for the player to end their turn after a failed parry.")
-		return
-	battle.battle_ui.end_turn_button.pressed.emit()
 	var second_prompt_started := await _wait_for_next_parry(qte, casting_panel)
 	if not second_prompt_started:
-		_fail("Boss did not show its separate casting panel and attack after the player ended their turn.")
+		_fail("Boss did not show its separate casting panel and attack automatically after the failed parry.")
 		return
 	var health_before_timeout := player.stats.health
 	var second_pattern := _read_prompt(qte)
@@ -102,17 +79,12 @@ func _run_test() -> void:
 	if player.stats.health != health_before_timeout - 20:
 		_fail("QTE timeout should deal the fireball damage.")
 		return
-	if not battle.boss_player_turn_active or qte.get("telegraph_active"):
-		_fail("A QTE timeout should end the boss turn and give the player a turn.")
+	if battle.boss_player_turn_active or not battle.battle_ui.boss_cards_locked:
+		_fail("Timeout must keep the hand locked.")
 		return
-	await get_tree().create_timer(5.2).timeout
-	if not battle.boss_player_turn_active or qte.get("active") or qte.get("telegraph_active"):
-		_fail("The boss should wait for the player to end their turn after a QTE timeout.")
-		return
-	battle.battle_ui.end_turn_button.pressed.emit()
 	var third_prompt_started := await _wait_for_next_parry(qte, casting_panel)
 	if not third_prompt_started:
-		_fail("Boss did not show its separate casting panel after the player ended their turn.")
+		_fail("Boss did not show its separate casting panel automatically after the failed parry.")
 		return
 
 	var fireball := battle.get_node("BossFireball") as Sprite2D
@@ -158,11 +130,29 @@ func _run_test() -> void:
 	if boss.sprite_2d.texture != boss.stunned_art or boss.intent_ui.visible:
 		_fail("Stun should show the kneeling pose without an attack indicator.")
 		return
-	await get_tree().create_timer(5.2).timeout
-	if not battle.boss_player_turn_active or battle.battle_ui.boss_cards_locked or qte.active or qte.telegraph_active:
-		_fail("The successful-parry player turn should stay open until ended.")
+	var card_sequence: Array[String] = ["up"]
+	Events.ultimate_card_qte_started.emit(card_sequence, Callable(), Callable())
+	await get_tree().process_frame
+	if not card_qte.active or qte.active:
+		_fail("A card QTE should activate independently of the Demon King parry QTE.")
 		return
-	battle.battle_ui.end_turn_button.pressed.emit()
+	var card_rect := card_qte.get_node("Panel").get_global_rect()
+	if absf(card_rect.get_center().x - 128) > 1 or absf(card_rect.get_center().y - 72) > 1:
+		_fail("The card QTE should retain its large, centered layout in the Demon King battle.")
+		return
+	var card_key := InputEventKey.new()
+	card_key.keycode = KEY_UP
+	card_key.pressed = true
+	Input.parse_input_event(card_key)
+	await get_tree().process_frame
+	if card_qte.active:
+		_fail("The independent card QTE did not resolve.")
+		return
+	await get_tree().create_timer(4.0).timeout
+	if not battle.boss_player_turn_active:
+		_fail("Counter window closed too early.")
+		return
+	await get_tree().create_timer(1.0).timeout
 	if battle.boss_player_turn_active or not battle.battle_ui.boss_cards_locked:
 		_fail("Ending the player turn should lock cards and resume the boss.")
 		return
@@ -177,6 +167,20 @@ func _run_test() -> void:
 		return
 	print("Parry prompts across miss, timeout and stun recovery: ", [first_pattern, second_pattern, third_pattern, fourth_pattern])
 	for letter in fourth_pattern:
+		var key := InputEventKey.new()
+		key.keycode = KEY_CODES[letter]
+		key.pressed = true
+		Input.parse_input_event(key)
+		await get_tree().process_frame
+	await get_tree().create_timer(0.9).timeout
+	battle.battle_ui.end_turn_button.pressed.emit()
+	if battle.boss_player_turn_active or not battle.counter_timer.is_stopped():
+		_fail("Early End Turn must cancel the counter timer.")
+		return
+	if not await _wait_for_next_parry(qte, casting_panel):
+		_fail("Early End Turn must lead to the next cast.")
+		return
+	for letter in _read_prompt(qte):
 		var key := InputEventKey.new()
 		key.keycode = KEY_CODES[letter]
 		key.pressed = true
