@@ -81,7 +81,7 @@ func _run_test() -> void:
 	if not card_qte.active or qte.active:
 		_fail("A card QTE should activate independently of the Demon King parry QTE.")
 		return
-	var card_rect := card_qte.get_node("Panel").get_global_rect()
+	var card_rect: Rect2 = card_qte.get_node("Panel").get_global_rect()
 	if absf(card_rect.get_center().x - 128) > 1 or absf(card_rect.get_center().y - 72) > 1:
 		_fail("The card QTE should retain its large, centered layout in the Demon King battle.")
 		return
