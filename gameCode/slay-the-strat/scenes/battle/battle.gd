@@ -20,6 +20,8 @@ var power_bonus := 0
 var guard_bonus := 0
 var battle_over_requested := false
 var battle_over_resolution_in_progress := false
+const COUNTER_SECONDS := 5.0
+var counter_timer: Timer
 var first_boss_turn := true
 var boss_player_turn_active := false
 
@@ -49,6 +51,10 @@ func _ready() -> void:
 	Events.battle_over_resolution_finished.connect(_on_battle_over_resolution_finished)
 	Events.battle_over_screen_requested.connect(_on_battle_over_requested)
 	if boss_mode:
+		counter_timer = Timer.new()
+		counter_timer.one_shot = true
+		add_child(counter_timer)
+		counter_timer.timeout.connect(_close_boss_player_turn)
 		battle_ui.set_boss_cards_locked(true)
 	
 	start_battle(new_stats)
@@ -109,6 +115,12 @@ func _on_enemies_child_order_changed() -> void:
 	
 func _on_enemy_turn_ended() -> void:
 	if boss_mode:
+		if battle_over_requested or player.stats.health <= 0 or enemy_handler.get_child_count() == 0:
+			return
+		var boss := enemy_handler.get_child(0) as Enemy
+		if not boss.is_stunned:
+			enemy_handler.start_turn()
+			return
 		if first_boss_turn:
 			first_boss_turn = false
 		else:
@@ -122,11 +134,13 @@ func _open_boss_player_turn() -> void:
 	if boss_player_turn_active or battle_over_requested:
 		return
 	boss_player_turn_active = true
+	counter_timer.start(COUNTER_SECONDS)
 	battle_ui.set_boss_cards_locked(false)
 
 func _close_boss_player_turn() -> void:
 	if not boss_player_turn_active or battle_over_requested:
 		return
+	counter_timer.stop()
 	boss_player_turn_active = false
 	for child in enemy_handler.get_children():
 		var enemy := child as Enemy
@@ -137,6 +151,7 @@ func _close_boss_player_turn() -> void:
 	player_handler.end_turn()
 	
 func _on_boss_defeat_started() -> void:
+	counter_timer.stop()
 	boss_player_turn_active = false
 	battle_ui.set_boss_cards_locked(true)
 
