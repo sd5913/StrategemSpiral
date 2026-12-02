@@ -1,0 +1,70 @@
+# Development process
+
+## How the idea developed
+
+StrategemSpiral began with the goal of making turn-based combat feel more active and demanding than a conventional menu-driven battle. The initial concept explored timed inputs, combos, and pressure from enemy encounters. The project developed into a pixel-art combat game built around cards, enemy actions, and tactical decisions, with a boss battle and an endless mode.
+
+The project’s direction combines readable turn-based choices with moments that reward quick reactions. New mechanics, enemies, presentation, and game modes were added as the team developed and refined the game.
+
+## Development approach
+
+The core foundation of the game was manually coded in GDScript. This was a deliberate learning choice: writing and working through the code directly helped the team learn to read, understand, and debug GDScript, while building a clean and understandable file structure.
+
+Tutorials and other references supported the learning process, but the team worked with the project code directly rather than treating a generated codebase as a black box. As the project grew, keeping related scripts and assets organized made it easier to understand the game and build on existing systems. Later on to speed up the workflow, it was significant to precision prompt the AI to create new features since we know how the game worked internally, reducing the time wasted pulling the slot machine and praying that it works
+
+Collaboration also evolved during development. Early work was more centralized; later, the team divided tasks more deliberately and used Git branches and pull requests to review and combine changes. Keeping work isolated until it was ready to merge helped reduce the risk of breaking shared systems.
+
+## Team responsibilities
+
+- **TanChingHsi** — Core programmer, system merger, and gameplay designer.
+- **CHEUNG1206** — Project manager, build and release optimizer, boss battle and endless mode developer, and music contributor.
+- **zoujinrun** — Asset artist, game polish, and AI playtest developer.
+- **KennVist-CHEN** — Asset artist, main menu, game polish, enemy randomization, and enemy system refinement.
+
+These roles describe each teammate’s primary areas of responsibility; development and refinement were collaborative.
+
+## What we learned
+
+### TanChingHsi
+
+As the initiator of the idea and a first-time collaborative project, I learned how essential clear documentation and an orderly workflow are to successful teamwork. Keeping changes isolated and reviewing them before merging helps protect the project from regressions. Early in development, I handled much of the programming myself and had limited experience with Git; learning to use branches and pull requests, and later delegating work to teammates, significantly improved our collaboration and productivity.
+
+I also learned that a hybrid workflow can be effective: a clear file structure and well-named functions make the code easier for both people to navigate, and AI can fill in the boilerplate parts left empty in the functions. While human review and debugging remain important parts of the process.
+
+### CHEUNG1206
+
+_Add your reflection here._
+
+### zoujinrun
+
+_Add your reflection here._
+
+### KennVist-CHEN
+
+_Add your reflection here._
+
+## What we could have done better
+
+### TanChingHsi
+
+I could have utilized AI tools earlier, while also establishing project-specific guidance for how they should be used. In particular,a internal file for AI to read with clear instructions about core architecture, files and systems that should not be changed without review, and readability expectations could have reduced accidental breakage when AI tools assisted with edits. Defining those boundaries early would have helped us benefit from AI support without compromising the stability or clarity of the codebase.
+
+### CHEUNG1206
+
+_Add your reflection here._
+
+### zoujinrun
+
+_Add your reflection here._
+
+### KennVist-CHEN
+
+_Add your reflection here._
+
+
+## Tools and credits
+
+- **Godot** — Game engine and development environment.
+- **GodotGameLab** — Tutorial videos that informed the project.
+- **Kenney** — Tiny Dungeon assets and font used as placeholder or project art assets; see the [Kenney Tiny Dungeon asset page](https://kenney.nl/assets/tiny-dungeon).
+- **GitHub Copilot Free** - Bug Hunting, Feature Merging, and github shinanigans.
