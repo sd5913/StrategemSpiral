@@ -18,7 +18,7 @@ Collaboration also evolved during development. Early work was more centralized; 
 
 - **TanChingHsi** — Core programmer, system merger, and gameplay designer.
 - **CHEUNG1206** — Project manager, build and release optimizer, boss battle and endless mode developer, and music contributor.
-- **zoujinrun** — Asset artist, game polish, and AI playtest developer.
+- **zoujinrun** — Asset artist, main menu, game polish, and AI playtest system developer.
 - **KennVist-CHEN** — Asset artist, main menu, game polish, enemy randomization, and enemy system refinement.
 
 These roles describe each teammate’s primary areas of responsibility; development and refinement were collaborative.
@@ -57,7 +57,7 @@ _Add your reflection here._
 
 ### zoujinrun
 
-Of course, in the early stage of this teamwork assignment, since everyone hoped to adapt to all their undergraduate experiences and focus on the fields they were good at. In the early stage, my main focus was on game art and game process planning. It was not until the later stage that I shifted my main direction to programming. I believe that in the future, I should develop more comprehensively. Meanwhile, in the early stage, everyone should communicate more to better solve the problems of expertise in various fields. 
+Of course, in the early stage of this teamwork assignment, since everyone hoped to adapt to all their undergraduate experiences and focus on the fields they were good at. In the early stage, my main focus was on game art and game process planning. Until the middle and later stages that I shifted my main direction to programming. I believe that in the future, I should develop more comprehensively. Meanwhile, in the early stage, everyone should communicate more to better solve the problems of expertise in various fields. 
 
 ### KennVist-CHEN
 
