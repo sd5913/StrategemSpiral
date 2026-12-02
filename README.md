@@ -8,9 +8,12 @@ CREDITS:\
 GodotGameLab (tutorial videos for what the game is based on)\
 Kenny https://kenney.nl/assets/tiny-dungeon (for placeholders, some pixel art assets and font)
 
+# Controls
+Cards react to mouse inputs. Hover for tooltips to learn about the card's fucntion. click to initiate dragging, and click again to drop it onto the play area/target in order to play the card.\
+Right click functions as a cancel button for cards in dragging.\
+Special QTE windows function via inputting W for up, S for down, A for left, D for right./
 
-
-# Initial concept/plan
+# Concept/plan
 Player Target: any gamer who wants to try turn based but prefers more action-based input over number crunching\
 User input: utilizing WSAD or arrow keys to input combos and cast actions\
 System response: Positive when good combos are executed, and if enemy weakness is exploited, players take self damage if they mess up, loose attack oppurtunities if they run out of time, players loose/win in a dps check against the enemy.\
