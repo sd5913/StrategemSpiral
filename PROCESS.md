@@ -33,7 +33,13 @@ I also learned that a hybrid workflow can be effective: a clear file structure a
 
 ### CHEUNG1206
 
-_Add your reflection here._
+I designed the first battle music loop and four original sound effects for playing a card, landing a hit, exploiting an enemy weakness, and failing a combo. Working on both audio and combat feedback taught me how much timing affects the feel of an attack. In an early build, the knight moved forward and back near its starting point, which made the attack feel like a delay. I helped change it so the knight reaches the selected enemy and the damage lands at the moment of contact. I also reported when the targeting arrow and damage pointed to different enemies, when the goblin failed to return to its position, and when the Ultimate Card input prompts displayed unreadable symbols.
+
+I designed and helped implement the Demon King encounter. My goal was to make card play depend on a timed defensive action during the boss fight. The player reads a randomized direction sequence, reflects the fireball, and gets five seconds to play cards once the fireball hits the boss. A failed parry deals damage and leads to another cast if the player survives. I selected a pixel-art reference and directed the visual changes around the existing knight sprite, including the boss’s larger silhouette, kneeling stun pose, and defeat effects. I kept the reflected-fireball mechanic because the impact gives the player a clear signal that the counter window has opened.
+
+I also designed and helped implement Endless mode, including randomized enemy formations, increasing difficulty, and a choice of three pixel-art rewards after each wave. The rewards improve attack, add starting block each turn, or restore health. I moved the Endless choice to the end of the campaign so the player clears the normal encounter, defeats the Demon King, and then chooses whether to continue.
+
+As project manager, I tracked work on the GitHub Projects board and used branches and pull requests to coordinate review. I added Godot export presets, a setup script, and a GitHub Actions workflow for Windows and Linux. I used Codex to assist with GDScript changes, debugging, preparing pixel-art assets, and writing automated tests. I defined the mechanics, reviewed the results against playtest observations and team feedback, and helped integrate the release fixes. Before publishing `v1.2.0`, I verified the boss and Endless tests and the two platform exports from `main`, and checked that the Windows build could launch. The work is documented in [PR #27](https://github.com/sd5913/StrategemSpiral/pull/27), [PR #29](https://github.com/sd5913/StrategemSpiral/pull/29), [PR #30](https://github.com/sd5913/StrategemSpiral/pull/30), and [PR #31](https://github.com/sd5913/StrategemSpiral/pull/31).
 
 ### zoujinrun
 
@@ -55,7 +61,9 @@ I could have utilized AI tools earlier, while also establishing project-specific
 
 ### CHEUNG1206
 
-_Add your reflection here._
+I could have written the acceptance criteria for the boss and Endless flow earlier. We had to revisit questions such as when players could access Endless, whether a failed parry should open the hand, and how long the counter should last. Recording those decisions beside the task and updating them after playtests would have made it easier to review parallel changes and keep the builds aligned.
+
+I would also add the gameplay checks to GitHub Actions earlier. An export check can pass while a gameplay test fails to load. Running the parry and Endless tests before packaging caught issues that a successful export alone could miss. I would follow those checks with a playtest of the packaged build to assess things the tests cannot judge, such as whether the casting cue is readable and whether five seconds feels fair.
 
 ### zoujinrun
 
