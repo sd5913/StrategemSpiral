@@ -11,7 +11,7 @@ Kenny https://kenney.nl/assets/tiny-dungeon (for placeholders, some pixel art as
 # Controls
 Cards react to mouse inputs. Hover for tooltips to learn about the card's fucntion. click to initiate dragging, and click again to drop it onto the play area/target in order to play the card.\
 Right click functions as a cancel button for cards in dragging.\
-Special QTE windows function via inputting W for up, S for down, A for left, D for right./
+Special QTE windows function via inputting W for up, S for down, A for left, D for right.
 
 # Concept/plan
 Player Target: any gamer who wants to try turn based but prefers more action-based input over number crunching\
