@@ -39,6 +39,8 @@ _Add your reflection here._
 
 Regarding this group game, I learned how to better divide the work and collaborate with team members. As I was responsible for the development of all the AI testing systems, during my three iterations of the AI testing systems, I also learned how to enable artificial intelligence to detect defects in the code faster than humans and assist humans in testing together to improve efficiency. This also enables other team members to further improve the game itself based on the feedback reports provided by some AI tests.
 
+Through such a project, I also gained a deeper understanding of programming and collaboration on GitHub. From the perspective of a student with an undergraduate degree in design, programming does indeed have his very unique charm and presentation skills. He builds systems in an extremely rational way, allowing people to experience another kind of beaut.
+
 ### KennVist-CHEN
 
 Before this project, I was usually responsible for creating art assets in group projects. Through StrategemSpiral, I became more involved in programming and worked with AI tools to implement gameplay features and achieve specific effects. This helped me gain practical experience with coding workflows and better understand how game systems are built.
