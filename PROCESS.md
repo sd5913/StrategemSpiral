@@ -37,7 +37,7 @@ _Add your reflection here._
 
 ### zoujinrun
 
-_Add your reflection here._
+Regarding this group game, I learned how to better divide the work and collaborate with team members. As I was responsible for the development of all the AI testing systems, during my three iterations of the AI testing systems, I also learned how to enable artificial intelligence to detect defects in the code faster than humans and assist humans in testing together to improve efficiency. This also enables other team members to further improve the game itself based on the feedback reports provided by some AI tests.
 
 ### KennVist-CHEN
 
@@ -57,7 +57,7 @@ _Add your reflection here._
 
 ### zoujinrun
 
-_Add your reflection here._
+Of course, in the early stage of this teamwork assignment, since everyone hoped to adapt to all their undergraduate experiences and focus on the fields they were good at. In the early stage, my main focus was on game art and game process planning. It was not until the later stage that I shifted my main direction to programming. I believe that in the future, I should develop more comprehensively. Meanwhile, in the early stage, everyone should communicate more to better solve the problems of expertise in various fields. 
 
 ### KennVist-CHEN
 
