@@ -41,7 +41,9 @@ _Add your reflection here._
 
 ### KennVist-CHEN
 
-_Add your reflection here._
+Before this project, I was usually responsible for creating art assets in group projects. Through StrategemSpiral, I became more involved in programming and worked with AI tools to implement gameplay features and achieve specific effects. This helped me gain practical experience with coding workflows and better understand how game systems are built.
+
+I also learned how to use Git branches, commit changes, and create pull requests for review before merging. The workflow made development more organized and showed me how a small game development team can collaborate efficiently while working on different parts of the same project.
 
 ## What we could have done better
 
@@ -59,7 +61,7 @@ _Add your reflection here._
 
 ### KennVist-CHEN
 
-_Add your reflection here._
+At the beginning of the project, I mainly focused on art assets while most of the programming work was handled by TanChingHsi. Although the team became more involved after discussing the project with our instructor, I believe I could have participated in coding much earlier.
 
 
 ## Tools and credits
