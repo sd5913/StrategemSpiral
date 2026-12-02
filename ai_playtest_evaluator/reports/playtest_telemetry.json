@@ -1,0 +1,211 @@
+{
+	"boss_mode": {
+		"battle_over_text": "Gottem! :D",
+		"boss_end_hp": 0,
+		"boss_max_hp": 55,
+		"cards_played_by_id": {
+			"mana_surge": 2,
+			"nuke_30_kill_streak": 1,
+			"warrior_axe_attack": 5,
+			"warrior_block": 4
+		},
+		"cards_played_total": 12,
+		"counter_windows_opened": 5,
+		"damage_dealt_estimate": 55,
+		"duration_seconds": 24.86,
+		"outcome": "WIN",
+		"parry_attempts": 5,
+		"parry_failures": 0,
+		"parry_successes": 5,
+		"player_end_hp": 15,
+		"player_hits_taken": 1,
+		"player_max_hp": 45,
+		"player_start_hp": 45,
+		"ultimate_qte_attempts": 1,
+		"ultimate_qte_successes": 1
+	},
+	"endless_mode": {
+		"cards_played_by_id": {
+			"adda_swap_health": 1,
+			"mana_surge": 9,
+			"nuke_30_kill_streak": 1,
+			"warrior_axe_attack": 20,
+			"warrior_block": 8,
+			"warrior_sweep": 9
+		},
+		"cards_played_total": 48,
+		"duration_seconds": 64.49,
+		"final_attack_bonus": 2,
+		"final_hp": 24,
+		"final_turn_guard": 2,
+		"outcome": "TARGET_WAVES_CLEARED",
+		"target_waves": 5,
+		"ultimate_qte_attempts": 2,
+		"ultimate_qte_successes": 2,
+		"upgrades_chosen": [
+			"Ember Fang (+2 attack)",
+			"Iron Ward (+2 block/turn)",
+			"Heart Flask (Heal 12 HP)",
+			"Heart Flask (Heal 12 HP)",
+			"Heart Flask (Heal 12 HP)"
+		],
+		"wave_logs": [
+			{
+				"cleared": true,
+				"end_hp": 45,
+				"enemies": [
+					"Skeleton/Ghost"
+				],
+				"start_hp": 45,
+				"turns": 1,
+				"upgrade_picked": "Ember Fang (+2 attack)",
+				"wave": 1
+			},
+			{
+				"cleared": true,
+				"end_hp": 45,
+				"enemies": [
+					"Wolf",
+					"Skeleton/Ghost"
+				],
+				"start_hp": 45,
+				"turns": 2,
+				"upgrade_picked": "Iron Ward (+2 block/turn)",
+				"wave": 2
+			},
+			{
+				"cleared": true,
+				"end_hp": 15,
+				"enemies": [
+					"Skeleton/Ghost",
+					"Golem",
+					"Goblin"
+				],
+				"start_hp": 45,
+				"turns": 4,
+				"upgrade_picked": "Heart Flask (Heal 12 HP)",
+				"wave": 3
+			},
+			{
+				"cleared": true,
+				"end_hp": 24,
+				"enemies": [
+					"Skeleton/Ghost",
+					"Wolf"
+				],
+				"start_hp": 27,
+				"turns": 4,
+				"upgrade_picked": "Heart Flask (Heal 12 HP)",
+				"wave": 4
+			},
+			{
+				"cleared": true,
+				"end_hp": 24,
+				"enemies": [
+					"Skeleton/Ghost",
+					"Golem"
+				],
+				"start_hp": 36,
+				"turns": 8,
+				"upgrade_picked": "Heart Flask (Heal 12 HP)",
+				"wave": 5
+			}
+		],
+		"waves_cleared": 5
+	},
+	"game_name": "StrategemSpiral (slayTheStrat)",
+	"godot_version": "4.7.2-stable (official)",
+	"isolation_mode": "external_headless_scenetree_zero_game_file_modification",
+	"regular_mode": {
+		"runs": [
+			{
+				"battle_over_text": "Gottem! :D",
+				"cards_played_by_id": {
+					"mana_surge": 2,
+					"warrior_axe_attack": 6,
+					"warrior_block": 4,
+					"warrior_sweep": 4
+				},
+				"cards_played_total": 16,
+				"damage_dealt_estimate": 26,
+				"duration_seconds": 20.87,
+				"enemy_composition": [
+					"Goblin",
+					"Wolf",
+					"Skeleton/Ghost"
+				],
+				"outcome": "WIN",
+				"player_end_hp": 19,
+				"player_hits_taken": 5,
+				"player_max_hp": 45,
+				"player_start_hp": 45,
+				"run_id": 1,
+				"turns": 7,
+				"ultimate_qte_attempts": 0,
+				"ultimate_qte_successes": 0
+			},
+			{
+				"battle_over_text": "Gottem! :D",
+				"cards_played_by_id": {
+					"mana_surge": 1,
+					"nuke_30_kill_streak": 1,
+					"warrior_axe_attack": 4,
+					"warrior_block": 4,
+					"warrior_sweep": 1
+				},
+				"cards_played_total": 11,
+				"damage_dealt_estimate": 57,
+				"duration_seconds": 16.11,
+				"enemy_composition": [
+					"Goblin",
+					"Golem",
+					"Skeleton/Ghost"
+				],
+				"outcome": "WIN",
+				"player_end_hp": 15,
+				"player_hits_taken": 1,
+				"player_max_hp": 45,
+				"player_start_hp": 45,
+				"run_id": 2,
+				"turns": 4,
+				"ultimate_qte_attempts": 1,
+				"ultimate_qte_successes": 1
+			},
+			{
+				"battle_over_text": "Gottem! :D",
+				"cards_played_by_id": {
+					"warrior_axe_attack": 7,
+					"warrior_block": 4,
+					"warrior_sweep": 3
+				},
+				"cards_played_total": 14,
+				"damage_dealt_estimate": 40,
+				"duration_seconds": 21.64,
+				"enemy_composition": [
+					"Wolf",
+					"Skeleton/Ghost",
+					"Goblin"
+				],
+				"outcome": "WIN",
+				"player_end_hp": 16,
+				"player_hits_taken": 7,
+				"player_max_hp": 45,
+				"player_start_hp": 45,
+				"run_id": 3,
+				"turns": 6,
+				"ultimate_qte_attempts": 0,
+				"ultimate_qte_successes": 0
+			}
+		],
+		"runs_attempted": 3
+	},
+	"start_screen": {
+		"issues": [],
+		"menu_close_on_escape": true,
+		"menu_open_on_input": true,
+		"modes_available": [],
+		"passed": true
+	},
+	"timestamp_utc": "2026-12-02T03:38:13",
+	"total_duration_seconds": 148.13
+}

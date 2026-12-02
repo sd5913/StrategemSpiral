@@ -1,0 +1,46 @@
+{
+    "game_name":  "StrategemSpiral (slayTheStrat)",
+    "godot_version":  "4.7.2-stable (official)",
+    "timestamp_utc":  "2026-12-02T03:38:13",
+    "overall_score":  98.9,
+    "overall_grade":  "A (Excellent)",
+    "dimension_scores":  {
+                             "stability_and_core_loop":  100,
+                             "combat_balance_and_pacing":  100,
+                             "stratagem_qte_and_boss_mechanics":  100,
+                             "endless_mode_progression":  100,
+                             "ui_flow_and_mode_accessibility":  90,
+                             "card_diversity_and_risk_reward":  99
+                         },
+    "key_metrics":  {
+                        "start_screen_passed":  true,
+                        "regular_win_rate":  100,
+                        "regular_avg_turns":  5.67,
+                        "regular_avg_end_hp":  16.67,
+                        "boss_outcome":  "WIN",
+                        "boss_parry_success_rate":  100,
+                        "boss_counter_windows_opened":  5,
+                        "endless_waves_cleared":  5,
+                        "endless_outcome":  "TARGET_WAVES_CLEARED",
+                        "total_cards_played":  101,
+                        "ultimate_qte_attempts":  4,
+                        "ultimate_qte_successes":  4
+                    },
+    "strengths":  [
+                      "Clean title-screen entry flow: pressing a start key opens the mode menu (Regular, Boss, Endless) and Escape reliably returns to the idle prompt.",
+                      "Responsive Slay-the-Spire-inspired turn loop: the AI bot won 3/3 Regular Mode encounters with an average combat length of 5.7 turns.",
+                      "Distinctive Boss Parry-and-Counter loop: the Demon King encounter cleanly transitions from fireball telegraph -\u003e 5-key parry QTE (5/5 parried) -\u003e 6.5-second stunned counter window (5 windows opened).",
+                      "Functional Endless Mode wave scaling and reward loop: the bot cleared 5/5 target waves and successfully applied between-wave upgrades (Ember Fang (+2 attack), Iron Ward (+2 block/turn), Heart Flask (Heal 12 HP), Heart Flask (Heal 12 HP), Heart Flask (Heal 12 HP)).",
+                      "High-risk/high-reward Ultimate Stratagem QTEs integrate smoothly into card turns (4/4 QTE combos resolved)."
+                  ],
+    "observations":  [
+                         "Even with a 100% parry rate (5/5), the AI finished the Demon King fight at 15/45 HP due to self-damage from the 30-Kill Nuke ultimate, demonstrating tense risk/reward trade-offs.",
+                         "In Endless Mode, Wave 3 (3-enemy formation with Golem + Goblin + Skeleton) created a sharp difficulty spike (45 -\u003e 15 HP), prompting consecutive Heart Flask picks on Waves 3-5."
+                     ],
+    "recommendations":  [
+                            "Expose a visible turn counter and enemy intent tooltips on hover so players can plan block vs. lethal lines faster—especially during the 6.5-second Demon King counter window.",
+                            "Consider tuning Ultimate card failure penalties (or adding a brief practice/preview indicator) so newer players feel encouraged to attempt directional combos instead of holding Ultimates dead in hand.",
+                            "In Endless Mode, consider adding occasional deck-thinning or card-draft rewards alongside stat boosts (Ember Fang, Iron Ward, Heart Flask) to deepen late-wave build variety.",
+                            "Keep automated AI playtests isolated in this external ai_playtest_evaluator/ folder and run them in CI on every PR to catch regressions without ever touching player gameplay files."
+                        ]
+}
