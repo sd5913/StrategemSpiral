@@ -1,11 +1,14 @@
 extends Node
 
 const KEY_CODES := {"↑": KEY_UP, "←": KEY_LEFT, "↓": KEY_DOWN, "→": KEY_RIGHT}
+const ROTATION_TO_ARROW := {0: "→", 90: "↓", 180: "←", -90: "↑"}
 
-func _read_prompt(qte: Node) -> String:
+func _read_prompt(qte: UltimateCardQTE) -> String:
 	var letters := ""
 	for keycap in qte.keycaps:
-		letters += keycap.get_child(0).text
+		var icon := keycap.get_child(0) as Control
+		var arrow := icon.get_child(0) as Polygon2D
+		letters += ROTATION_TO_ARROW[roundi(arrow.rotation_degrees)]
 	return letters
 
 func _wait_for_next_parry(qte: DemonKingParryQTE, casting_panel: PanelContainer) -> bool:
@@ -81,6 +84,9 @@ func _run_test() -> void:
 	await get_tree().process_frame
 	if not card_qte.active or qte.active:
 		_fail("A card QTE should activate independently of the Demon King parry QTE.")
+		return
+	if _read_prompt(card_qte) != "↑":
+		_fail("The card prompt should draw an upward arrow without a font.")
 		return
 	var card_rect: Rect2 = card_qte.get_node("Panel").get_global_rect()
 	if absf(card_rect.get_center().x - 128) > 1 or absf(card_rect.get_center().y - 72) > 1:

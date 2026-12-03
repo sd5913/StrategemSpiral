@@ -2,6 +2,7 @@ class_name UltimateCardQTE
 extends CanvasLayer
 
 const DURATION := 3.0
+const ARROW_ROTATION := {"right": 0.0, "down": 90.0, "left": 180.0, "up": -90.0}
 
 @export var listen_for_card_qte := true
 
@@ -68,32 +69,25 @@ func _build_key_prompt() -> void:
 		style.corner_radius_bottom_left = 2
 		keycap.add_theme_stylebox_override("panel", style)
 
-		var key_label := Label.new()
-		key_label.add_theme_font_override("font", ThemeDB.fallback_font)
-		key_label.text = _direction_arrow(direction)
-		key_label.custom_minimum_size = Vector2(10, 10)
-		key_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		key_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		key_label.add_theme_color_override("font_color", Color(0.96, 0.93, 1.0))
-		key_label.add_theme_font_size_override("font_size", 10)
-		keycap.add_child(key_label)
+		var icon := Control.new()
+		icon.custom_minimum_size = Vector2(10, 10)
+		icon.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		icon.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var arrow := Polygon2D.new()
+		arrow.polygon = PackedVector2Array([
+			Vector2(-4, -1), Vector2(0, -1), Vector2(0, -4), Vector2(4, 0),
+			Vector2(0, 4), Vector2(0, 1), Vector2(-4, 1),
+		])
+		arrow.position = Vector2(5, 5)
+		arrow.rotation_degrees = ARROW_ROTATION[direction]
+		arrow.color = Color(0.96, 0.93, 1.0)
+		icon.add_child(arrow)
+		keycap.add_child(icon)
 		keys.add_child(keycap)
 		keycaps.append(keycap)
 		keycap_styles.append(style)
 	_update_keycaps()
-
-func _direction_arrow(direction: String) -> String:
-	match direction:
-		"up":
-			return "↑"
-		"down":
-			return "↓"
-		"left":
-			return "←"
-		"right":
-			return "→"
-		_:
-			return "?"
 
 func _update_keycaps() -> void:
 	for index in range(keycap_styles.size()):
