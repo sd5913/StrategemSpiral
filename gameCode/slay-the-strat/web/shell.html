@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Play Strategem Spiral, a pixel-art card battler with timed parries and an Endless mode.">
+  <meta name="theme-color" content="#19161c">
+  <title>Strategem Spiral · Play online</title>
+  <link rel="stylesheet" href="site.css">
+</head>
+<body>
+  <header class="masthead">
+    <a class="brand" href="./">Strategem Spiral</a>
+    <nav aria-label="Project links">
+      <a href="#controls">Controls</a>
+      <a href="https://github.com/sd5913/StrategemSpiral/releases/latest">Desktop download</a>
+    </nav>
+  </header>
+  <main>
+    <section class="intro" aria-labelledby="game-title">
+      <h1 id="game-title">Strategem Spiral</h1>
+      <p>Win the opening battle. Parry the Demon King. Go Endless if you dare.</p>
+    </section>
+    <section class="player" aria-label="Game player">
+      <div class="screen" id="screen">
+        <canvas id="canvas" tabindex="0" aria-label="Strategem Spiral game" hidden></canvas>
+        <div class="cover" id="cover">
+          <button id="play" class="play" type="button">Play online</button>
+          <progress id="progress" max="100" aria-label="Game download progress" hidden></progress>
+          <p id="status" role="status">Keyboard and mouse</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <span>v1.2.1 Final Release</span>
+        <button id="fullscreen" type="button" disabled>Fullscreen</button>
+      </div>
+    </section>
+    <section id="controls" class="controls" aria-labelledby="controls-title">
+      <h2 id="controls-title">How to play</h2>
+      <dl>
+        <div><dt>Play a card</dt><dd>Click a card, then click the target or play area. Right-click to cancel.</dd></div>
+        <div><dt>Parry</dt><dd>Match the arrows with the arrow keys or <kbd>W</kbd> <kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd>. Play cards before the counter timer runs out.</dd></div>
+        <div><dt>Continue the run</dt><dd>Clear Regular, then defeat the Demon King. Choose Endless to fight escalating waves and earn upgrades.</dd></div>
+      </dl>
+    </section>
+  </main>
+  <footer>
+    <a href="https://github.com/sd5913/StrategemSpiral">Source on GitHub</a>
+    <a href="https://github.com/sd5913/StrategemSpiral/blob/main/PROCESS.md">Development process</a>
+  </footer>
+  <script src="$GODOT_URL"></script>
+  <script>const engineConfig = $GODOT_CONFIG;</script>
+  <script src="play.js"></script>
+</body>
+</html>
