@@ -1,8 +1,6 @@
 extends Node2D
 
 const REGULAR_SCENE_PATH := "res://scenes/battle/battle.tscn"
-const BOSS_SCENE_PATH := "res://scenes/battle/demon_king_battle.tscn"
-const ENDLESS_SCENE_PATH := "res://scenes/battle/endless.tscn"
 const TITLE_BASE_Y := 18.0
 const TITLE_FLOAT_AMPLITUDE := 1.5
 const TITLE_FLOAT_SPEED := 2.0
@@ -11,6 +9,7 @@ const TRANSITION_DURATION := 0.7
 @onready var title_label: Label = $Title
 @onready var endless_hint: Label = $EndlessHint
 @onready var mode_menu: Node2D = $ModeMenu
+@onready var regular_button: Button = $ModeMenu/ModeButtons/Regular
 @onready var background: Sprite2D = $Background
 var float_time := 0.0
 var menu_open := false
@@ -18,9 +17,7 @@ var is_transitioning := false
 
 
 func _ready() -> void:
-	$ModeMenu/ModeButtons/Regular.pressed.connect(_start_mode.bind(REGULAR_SCENE_PATH))
-	$ModeMenu/ModeButtons/Boss.pressed.connect(_start_mode.bind(BOSS_SCENE_PATH))
-	$ModeMenu/ModeButtons/Endless.pressed.connect(_start_mode.bind(ENDLESS_SCENE_PATH))
+	regular_button.pressed.connect(_start_campaign)
 
 
 func _process(delta: float) -> void:
@@ -48,6 +45,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	if _is_start_input(event):
 		menu_open = true
 		mode_menu.show()
+		regular_button.grab_focus()
 		endless_hint.hide()
 		get_viewport().set_input_as_handled()
 
@@ -60,7 +58,7 @@ func _is_start_input(event: InputEvent) -> bool:
 	return false
 
 
-func _start_mode(scene_path: String) -> void:
+func _start_campaign() -> void:
 	if is_transitioning:
 		return
 
@@ -104,14 +102,15 @@ func _start_mode(scene_path: String) -> void:
 	right_tweener.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
 	tween.finished.connect(transition_layer.queue_free)
 
-	var error := get_tree().change_scene_to_file(scene_path)
+	var error := get_tree().change_scene_to_file(REGULAR_SCENE_PATH)
 	if error != OK:
 		tween.kill()
 		transition_layer.queue_free()
 		is_transitioning = false
 		title_label.show()
 		mode_menu.show()
-		push_error("Failed to load selected game mode: %s" % scene_path)
+		regular_button.grab_focus()
+		push_error("Failed to start campaign: %s" % error)
 
 
 func _create_door(region: Rect2, door_position: Vector2, door_scale: Vector2) -> Sprite2D:
