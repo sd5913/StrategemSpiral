@@ -17,11 +17,9 @@ func _test() -> void:
 		await tree.scene_changed
 		var title := tree.current_scene
 		var buttons := title.get_node("ModeMenu/ModeButtons")
-		for mode in ["Boss", "Endless"]:
-			var shortcut := buttons.get_node(mode) as Button
-			if not shortcut.disabled or shortcut.focus_mode != Control.FOCUS_NONE or not shortcut.pressed.get_connections().is_empty():
-				_fail("The %s shortcut must be disabled and disconnected." % mode)
-				return
+		if buttons.get_child_count() != 1 or not buttons.has_node("Regular"):
+			_fail("The title menu should offer only Regular.")
+			return
 		var enter := InputEventKey.new()
 		enter.pressed = true
 		enter.keycode = KEY_ENTER
