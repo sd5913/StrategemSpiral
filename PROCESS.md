@@ -57,7 +57,7 @@ I also learned how to use Git branches, commit changes, and create pull requests
 
 ### TanChingHsi
 
-I could have utilized AI tools earlier, while also establishing project-specific guidance for how they should be used. In particular,a internal file for AI to read with clear instructions about core architecture, files and systems that should not be changed without review, and readability expectations could have reduced accidental breakage when AI tools assisted with edits. Defining those boundaries early would have helped us benefit from AI support without compromising the stability or clarity of the codebase.
+I could have utilized AI tools earlier, while also establishing project-specific guidance for how they should be used. In particular,a internal file for AI to read with clear instructions about core architecture, files and systems that should not be changed without review, and readability expectations could have reduced accidental breakage when AI tools assisted with edits. Defining those boundaries early would have helped us benefit from AI support without compromising the stability or clarity of the codebase. Also, my project management skills were quite lacking for the duration for the work, if I stopped worrying about code integirty and handing all the code on my own earlier, perhaps by inplementing the prompt injection idea I only got far too late into the project, I believe the productivity boost would've allowed a slightly bigger scope and more polish by the end. My communication skills also need some work, along with the leadership role and delegating work. And this has been a valuable experience for such things.
 
 ### CHEUNG1206
 
