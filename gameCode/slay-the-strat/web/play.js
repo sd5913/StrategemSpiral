@@ -5,6 +5,7 @@ const screen = document.getElementById("screen");
 const progress = document.getElementById("progress");
 const status = document.getElementById("status");
 const fullscreen = document.getElementById("fullscreen");
+const pageTitle = document.title;
 
 play.addEventListener("click", async () => {
   if (!globalThis.Engine || !Engine.isWebGLAvailable(2)) {
@@ -29,6 +30,7 @@ play.addEventListener("click", async () => {
       },
     });
     cover.hidden = true;
+    document.title = pageTitle;
     fullscreen.disabled = !document.fullscreenEnabled;
     canvas.focus();
   } catch (error) {
