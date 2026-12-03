@@ -15,11 +15,11 @@ var next_scene := ""
 var finish_run := false
 
 func _continue() -> void:
-	if next_scene.is_empty():
+	if next_scene.is_empty() and not OS.has_feature("web"):
 		get_tree().quit()
 	else:
 		get_tree().paused = false
-		get_tree().change_scene_to_file(next_scene)
+		get_tree().change_scene_to_file(TITLE if next_scene.is_empty() else next_scene)
 
 func _restart() -> void:
 	get_tree().paused = false
@@ -49,6 +49,8 @@ func show_screen(text: String, type: Type) -> void:
 			continue_button.text = "Play Endless"
 			restart_button.text = "Finish Run"
 	label.text = text
+	if next_scene.is_empty() and OS.has_feature("web"):
+		continue_button.text = "Back to Title"
 	label.remove_theme_color_override("font_color")
 	if type == Type.OBLITERATED:
 		label.add_theme_color_override("font_color", Color(1.0, 0.48, 0.3))

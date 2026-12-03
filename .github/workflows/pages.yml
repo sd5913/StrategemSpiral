@@ -1,0 +1,64 @@
+name: Play online
+
+on:
+  pull_request:
+    branches: [main]
+    paths: ["gameCode/slay-the-strat/**", ".codex/setup.sh", ".github/workflows/pages.yml"]
+  push:
+    branches: [main]
+    paths: ["gameCode/slay-the-strat/**", ".codex/setup.sh", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install Godot
+        run: bash .codex/setup.sh
+      - name: Export browser game
+        shell: bash
+        run: |
+          PROJECT_DIR="gameCode/slay-the-strat"
+          SITE_DIR="$RUNNER_TEMP/strategem-site"
+          mkdir -p "$SITE_DIR"
+          "$HOME/.cache/sd5913-godot-4.7.2/godot" --headless --path "$PROJECT_DIR" \
+            --export-release Web "$SITE_DIR/index.html"
+          cp "$PROJECT_DIR/web/site.css" "$PROJECT_DIR/web/play.js" "$SITE_DIR/"
+          cp "$PROJECT_DIR/art/start.png" "$SITE_DIR/cover.png"
+          cp "$PROJECT_DIR/art/pixel_rpg.ttf" "$SITE_DIR/"
+          test -s "$SITE_DIR/index.wasm"
+          test -s "$SITE_DIR/index.pck"
+          grep -Fq 'Play online' "$SITE_DIR/index.html"
+          node --check "$SITE_DIR/play.js"
+      - name: Upload web preview
+        if: github.event_name == 'pull_request'
+        uses: actions/upload-artifact@v7
+        with:
+          name: strategem-spiral-web-preview
+          path: ${{ runner.temp }}/strategem-site
+          if-no-files-found: error
+      - name: Package website
+        if: github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/strategem-site
+
+  deploy:
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: build
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    concurrency: github-pages
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Publish to GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
