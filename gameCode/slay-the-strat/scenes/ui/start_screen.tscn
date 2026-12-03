@@ -55,9 +55,13 @@ text = "REGULAR"
 [node name="Boss" type="Button" parent="ModeMenu/ModeButtons"]
 custom_minimum_size = Vector2(96, 17)
 layout_mode = 2
+focus_mode = 0
+disabled = true
 text = "BOSS"
 
 [node name="Endless" type="Button" parent="ModeMenu/ModeButtons"]
 custom_minimum_size = Vector2(96, 17)
 layout_mode = 2
+focus_mode = 0
+disabled = true
 text = "ENDLESS"

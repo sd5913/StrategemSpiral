@@ -21,6 +21,22 @@ jobs:
       - name: Install Godot and import the game
         run: bash .codex/setup.sh
 
+      - name: Test campaign, boss and Endless progression
+        shell: bash
+        run: |
+          GODOT="$HOME/.cache/sd5913-godot-4.7.2/godot"
+          PROJECT_DIR="gameCode/slay-the-strat"
+          smoke_test() {
+            local log="$RUNNER_TEMP/$(basename "$1").log"
+            "$GODOT" --headless --fixed-fps 60 --path "$PROJECT_DIR" \
+              --scene "$1" --quit-after 4000 2>&1 | tee "$log"
+            grep -Fq "$2" "$log"
+            if grep -Fq 'SCRIPT ERROR:' "$log"; then return 1; fi
+          }
+          smoke_test res://tests/campaign_smoke_test.tscn 'PASS: campaign progression'
+          smoke_test res://tests/boss_battle_smoke_test.tscn 'player death and victory passed.'
+          smoke_test res://scenes/battle/endless_smoke.tscn 'PASS: three wave victories'
+
       - name: Export Linux and Windows builds
         shell: bash
         run: |

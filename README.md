@@ -1,5 +1,11 @@
 # StrategemSpiral
 
+## Play
+
+Download the Windows or Linux x86-64 build from [GitHub Releases](https://github.com/sd5913/StrategemSpiral/releases). On Linux, give the downloaded binary execute permission before launching it.
+
+Start with **Regular**, win the battle, and choose **Face the Demon King**. After defeating the boss, choose **Play Endless** to continue or **Finish Run** to return to the title.
+
 Platform: PC\
 Development tool: godot\
 Art direction: pixelated\
