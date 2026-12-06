@@ -39,7 +39,7 @@ func _run_test() -> void:
 	var counter_timer := battle.get_node("BossCounterTimer") as CounterTimer
 	var counter_panel := counter_timer.get_node("CounterPanel") as PanelContainer
 	var counter_label := counter_panel.get_node("CounterLayout/CounterLabel") as Label
-	var tooltip := battle.get_node("BattleUI/Tooltip") as PanelContainer
+	var tooltip := battle.get_node("BattleUI/Tooltip") as Tooptip
 	if not qte.get("active"):
 		_fail("QTE did not start after the boss windup.")
 		return
@@ -196,6 +196,22 @@ func _run_test() -> void:
 		_fail("A successful parry should start the counter countdown.")
 		return
 	var counter_rect := counter_panel.get_global_rect()
+	for card_name in ["axe_attack", "blood_ritual", "nuke", "last_gasp"]:
+		var card := load("res://characters/warrior/cards/warrior_%s.tres" % card_name) as Card
+		var description := card.get_tooltip_text(player.stats)
+		tooltip.show_tooltip(card.icon, description)
+		await get_tree().process_frame
+		await get_tree().process_frame
+		var description_label := tooltip.get_node("%TooptipText") as RichTextLabel
+		var popup := tooltip.get_global_rect()
+		var hand := battle.get_node("BattleUI/hand") as Control
+		if popup.size.y > 32 or popup.end.y > hand.get_global_rect().position.y:
+			_fail("Card tooltip should stay compact and above the hand: %s, %s" % [card_name, popup])
+			return
+		if description_label.text != description or description_label.get_content_height() > description_label.size.y:
+			_fail("Card tooltip should display the full live description: %s" % card_name)
+			return
+	tooltip.hide_tooltip()
 	var tooltip_rect := tooltip.get_global_rect()
 	if counter_rect.position.x < tooltip_rect.end.x or counter_rect.end.x > 256:
 		_fail("The counter timer should sit at the right edge without covering the tooltip.")

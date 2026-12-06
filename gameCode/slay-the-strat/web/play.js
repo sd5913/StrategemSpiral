@@ -24,7 +24,8 @@ play.addEventListener("click", async () => {
     const engine = new Engine(engineConfig);
     await engine.startGame({
       canvas,
-      canvasResizePolicy: 1,
+      // Keep the backing buffer fixed; CSS fits it into the player.
+      canvasResizePolicy: 0,
       focusCanvas: true,
       onProgress(loaded, total) {
         if (total > 0) progress.value = 100 * loaded / total;
@@ -54,8 +55,8 @@ fullscreen.addEventListener("click", async () => {
     return;
   }
   try {
-    if (document.fullscreenElement) await document.exitFullscreen();
-    else await screen.requestFullscreen();
+    if (document.fullscreenElement === player) await document.exitFullscreen();
+    else await player.requestFullscreen();
     canvas.focus();
   } catch (error) {
     if (!document.fullscreenElement) setExpanded(true);
@@ -63,7 +64,7 @@ fullscreen.addEventListener("click", async () => {
 });
 
 document.addEventListener("fullscreenchange", () => {
-  fullscreen.textContent = document.fullscreenElement ? "Exit fullscreen" : "Fullscreen";
+  fullscreen.textContent = document.fullscreenElement === player ? "Exit fullscreen" : "Fullscreen";
 });
 
 document.addEventListener("keydown", (event) => {
