@@ -45,18 +45,21 @@ h1 {
 }
 .intro p { color: var(--muted); line-height: 1.6; margin-bottom: 0; }
 .player { border: 1px solid var(--edge); background: var(--panel); }
-.screen { aspect-ratio: 16 / 9; position: relative; background: #100e13; }
-.player.expanded {
-  position: fixed;
-  inset: 0;
-  z-index: 1;
+.screen {
+  aspect-ratio: 16 / 9;
+  position: relative;
+  container-type: size;
+  background: #100e13;
+}
+.player:fullscreen, .player.expanded {
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto;
   background: #100e13;
+  border: 0;
 }
-.expanded .screen { aspect-ratio: auto; display: grid; place-items: center; }
-.expanded canvas { width: auto; height: auto; max-width: 100%; max-height: 100%; aspect-ratio: 16 / 9; }
-.screen:fullscreen { width: 100%; height: 100%; aspect-ratio: auto; display: grid; place-items: center; }
+.player.expanded { position: fixed; inset: 0; z-index: 1; }
+body:has(.player.expanded) { overflow: hidden; }
+.player:fullscreen .screen, .expanded .screen { aspect-ratio: auto; }
 .cover {
   position: absolute;
   inset: 0;
@@ -70,10 +73,15 @@ h1 {
   text-align: center;
   padding: 1rem;
 }
-canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
-.screen:fullscreen canvas {
-  width: min(100vw, calc(100vh * 16 / 9));
-  height: min(100vh, calc(100vw * 9 / 16));
+/* Scale to the space above the toolbar, without stretching or cropping. */
+#canvas {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  width: min(100cqw, calc(100cqh * 16 / 9));
+  height: min(100cqh, calc(100cqw * 9 / 16));
+  display: block;
+  image-rendering: pixelated;
 }
 button { font: inherit; cursor: pointer; }
 .play {

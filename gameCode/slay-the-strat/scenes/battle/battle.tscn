@@ -95,8 +95,6 @@ script = ExtResource("2_xd4uy")
 char_stats = ExtResource("4_oiw7q")
 
 [node name="Tooltip" parent="BattleUI" unique_id=1737065028 instance=ExtResource("12_mxe8n")]
-offset_top = 5.0
-offset_bottom = 59.0
 
 [node name="EndTurnButton" type="Button" parent="BattleUI" unique_id=319835804]
 unique_name_in_owner = true
